@@ -1,6 +1,6 @@
 # Canada ER wait times
 
-Collects the wait times that hospitals and health authorities publish on their own public pages and writes them to one file, `waits.json`, every 15 minutes. A public viewer reads that file.
+Collects the wait times that hospitals and health authorities publish on their own public pages and writes them to one file, `waits.json`, every 9 to 15 minutes. A public viewer reads that file.
 
 **These numbers can be wrong or out of date. Check the hospital's own page and your route before you leave. In an emergency, call 911.**
 
