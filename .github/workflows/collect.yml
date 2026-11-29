@@ -29,6 +29,8 @@ jobs:
       - name: Random delay so runs are 9 to 15 minutes apart
         run: sleep $((RANDOM % 181))
       - name: Fetch feeds (one at a time, paced)
+        env:
+          ER_API_KEY: ${{ secrets.ER_API_KEY }}
         run: node collect.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
