@@ -1,8 +1,9 @@
 name: Collect hospital wait times
 
 on:
-  schedule:
-    - cron: '5,17,29,41,53 * * * *'   # every 12 minutes, off the hour; a random 0-3 minute delay is added below, so gaps are 9-15 minutes
+  # Schedule paused. To resume, add back:
+  # schedule:
+  #   - cron: '5,17,29,41,53 * * * *'   # every 12 minutes, plus a 0-3 minute random delay in the job
   workflow_dispatch:
 
 permissions:
