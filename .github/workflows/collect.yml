@@ -2,7 +2,7 @@ name: Collect hospital wait times
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'   # every 15 minutes, off the hour
+    - cron: '7,22,37,52 * * * *'   # about every 15 minutes, off the hour; a random 0-7 minute delay is added below
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Random delay so runs are not exactly 15 minutes apart
+        run: sleep $((RANDOM % 420))
       - name: Fetch feeds (one at a time, paced)
         run: node collect.mjs
       - name: Add index
