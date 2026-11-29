@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada ER Wait Times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm; a newspaper graphics desk reporting where to go right now.
+   IDEA: the board on a dispatcher's wall: every ER, ranked by total time to a doctor.
+   PICTURE: ranked stacked bars, drive (slate) + wait (red), the winner on top.
+   COLOUR and TYPE: white, ink, red #e3120b, slate #2e6f8e; Source Serif 4 + Inter.
+   LAYOUT: finding as title, controls, the board, then the detail table and notes. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#5b6670,#9aa8b0);--rule:light-dark(#d9e1e5,#26343b);--panel:light-dark(#e3ecf0,#17242b);--red:light-dark(#e3120b,#ff5a4f);--redl:light-dark(#f5b3ae,#7a2a25);--slate:light-dark(#2e6f8e,#6fb2d2);--slatel:light-dark(#a9cddf,#2f5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4.4vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 24px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 12px}
+.lede{font-size:17px;max-width:70ch;margin:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.topbar .tab{margin-bottom:0}.upd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}button.ico{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;border-radius:50%}button.ico:disabled{opacity:.5;cursor:default}button.ico.spin svg{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}.legend{margin:6px 0 0!important}.fine{text-align:center;color:var(--mute);font-size:clamp(7px,2.05vw,12px);white-space:nowrap;overflow:hidden;padding:4px 8px 18px}.gate{position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}.gate[hidden]{display:none}.gate .box{background:var(--bg);color:var(--ink);max-width:520px;width:100%;padding:24px;border-top:6px solid var(--red);max-height:90vh;overflow:auto}.gate h2{margin:0 0 10px}.gate p{margin:0 0 12px;line-height:1.45}.gate button{width:100%;background:var(--red);color:#fff;border-color:var(--red)}.status.ok{display:none}button.ico.sq{border-radius:0}.lede:empty{display:none}.lede{font-size:15px!important}.status{font-size:13px;color:var(--mute);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.live{background:#00a05a}.dot.stale{background:#ffb400}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;margin:18px 0 6px}
+.ctl label[hidden]{display:none}.ctl label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600;background:var(--panel)}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px}
+.sw{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px}
+.board{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 11em;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row{cursor:pointer}.row:hover .nm{text-decoration:underline}.row[aria-expanded=true]{background:var(--panel)}
+.panel{list-style:none;padding:12px 0 18px;border-bottom:1px solid var(--rule)}
+.map{position:relative;height:340px;overflow:hidden;background:var(--panel)}.map img{position:absolute;width:256px;height:256px;max-width:none}
+.map svg{position:absolute;inset:0;width:100%;height:100%}.attr{position:absolute;right:0;bottom:0;font-size:11px;background:rgba(255,255,255,.85);color:#333;padding:1px 5px}
+.pmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px;align-items:center}
+.ac{position:relative}.sugg{position:absolute;z-index:5;left:0;right:0;top:100%;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--rule);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sugg li{padding:10px 12px;cursor:pointer;font-size:15px;color:var(--ink)}.sugg li[aria-selected=true],.sugg li:hover{background:var(--panel)}.sugg small{color:var(--mute);display:block;font-size:12px}
+.row.best{background:var(--panel);padding-inline:10px;margin-inline:-10px}
+.nm{font-weight:600;line-height:1.25}.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{position:relative;height:26px;display:flex;background:repeating-linear-gradient(to right,transparent 0 calc(var(--hr) - 1px),var(--rule) calc(var(--hr) - 1px) var(--hr))}
+.bar::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(var(--hr) - 1px),rgba(255,255,255,.45) calc(var(--hr) - 1px) var(--hr))}
+.seg{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;color:#fff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.back{background:var(--slatel);color:light-dark(#173c4e,#fff)}
+.ctl label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}.chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--slate)}
+.rng{color:light-dark(#7a1410,#fff)}
+.nm a.live{font-weight:600;white-space:nowrap}
+.axis{position:relative;height:18px;font-size:12px;color:var(--mute)}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row.axisrow{cursor:default;padding:4px 0 0;border-bottom:0}.row.axisrow:hover .nm{text-decoration:none}
+.seg{height:100%;position:relative;z-index:0}.drv{background:var(--slate)}.wt{background:var(--red)}.rng{background:var(--redl)}
+.tot{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tot small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tip{grid-column:2/4;font-size:13px;color:var(--mute);margin-top:-2px}
+.nolive .bar{opacity:.55}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--slate)}
+.notes{font-size:14px;color:var(--mute);max-width:80ch}.notes li{margin-bottom:6px}
+.empty{padding:18px;background:var(--panel)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 8.5em}.axisrow .nm a.live{font-weight:600;white-space:nowrap}
+.axis{grid-column:1/3;order:3}.row .bar{grid-column:1/3;order:3}.tip{grid-column:1/3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg{transition:width .4s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden><div class="box"><h2 id="gateT">Before you use this board</h2><p>Wait times and drive times shown here may be inaccurate or out of date. Wait times are copied from each hospital's own posting; drive times are estimates without traffic.</p><p><b>Before you leave, check the hospital's own page for its current wait, and check the drive time and route yourself.</b></p><p>Posted waits do not apply to an emergency. If it is an emergency, call 911.</p><button id="gateOk" type="button">I understand</button></div></div>
+<header class="band" style="padding-bottom:0">
+  <div class="topbar"><span class="tab">Canada ER Wait Times</span><span class="upd"><span id="updAge"></span><button id="refresh" type="button" class="ico" title="Refresh now" aria-label="Refresh now" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></span></div>
+  <h1 id="title">Loading emergency departments…</h1>
+<p class="lede" id="lede"></p>
+  <div class="status" id="status"><span class="dot"></span><span>Connecting…</span></div>
+  <div class="ctl">
+    <label>Your location<span style="display:flex;gap:6px"><span class="ac"><input id="addr" placeholder="Your town (or a street address)" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" style="width:min(24em,62vw)"><ul class="sugg" id="sugg" role="listbox" hidden></ul></span><button id="addrSave" type="button">Set</button><button id="locate" type="button" class="ico sq" title="Use my current location" aria-label="Use my current location"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></span></label>
+    <label>Driving radius<select id="radius"><option value="60">Within 1 h</option><option value="90" selected>Within 1 h 30</option><option value="120">Within 2 h</option><option value="180">Within 3 h</option><option value="240">Within 4 h</option><option value="300">Within 5 h</option><option value="360">Within 6 h</option></select></label>
+    <label>Order by<select id="sort"><option value="seen">Seen by a doctor soonest</option><option value="total">Total travel + wait</option></select></label>
+    <label class="chk"><input type="checkbox" id="ret"> Include drive home</label>
+    <span id="install"></span>
+  </div>
+  <div class="legend"><span><i class="sw drv"></i>Drive (no traffic)</span><span><i class="sw wt"></i>Posted wait to see a doctor</span><span><i class="sw rng"></i>Upper end of posted range</span><span id="lgBack" hidden><i class="sw back"></i>Drive home</span></div>
+</header>
+<main class="band" style="padding-top:8px">
+  <ol class="board" id="board"></ol>
+  <section style="margin-top:36px" id="detail">
+    <h2>What each hospital is reporting</h2>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Hospital</th><th>Drive</th><th>Posted wait</th><th>Waiting</th><th>In ED</th><th>Waiting for a bed</th><th>Inpatient beds</th><th>Hospital's update</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section style="margin-top:32px">
+    <h2>Read this before you drive</h2>
+    <ul class="notes">
+      <li><b>Before you rely on a number here, open the hospital's own page from the row's link and confirm the time there.</b> This board copies what each hospital posts; it can be out of date or wrong.</li>
+      <li>Waits are each hospital's own estimate of the time from triage to first being seen, not your total stay. Patients are seen by urgency, so a posted wait does not apply to an emergency. In an emergency call 911.</li>
+      <li>The hospitals measure differently: Peterborough and Northumberland Hills post an average; Lakeridge posts the range observed over the past 2 hours; Markham Stouffville and Uxbridge post a prediction of when most patients are seen; Southlake posts an average in minutes; Ross Memorial posts a model estimate that it caps at "6+ hrs" and describes as the longest wait to expect. Halton Healthcare (Georgetown, Milton, Oakville) posts an estimated time to see a physician. Alberta Health Services (Calgary and area, Edmonton and area, Red Deer, Lethbridge, Medicine Hat, Grande Prairie, Fort McMurray) posts an estimate of the time from triage to seeing a physician for the average patient; it says the figure is for information only and can change at once. The Alberta feed has no per-hospital update time, so those rows show \u2014 under the hospital's update.</li>
+      <li>“No live clock” means the hospital's page was checked and shows none (Campbellford, Trenton, Belleville, Picton, Bancroft, Haliburton, Orillia and the Scarborough sites in Ontario; Innisfail and Lacombe in Alberta, which Alberta Health Services lists as \u201cWait times unavailable\u201d). “Not yet checked” means nobody has looked for a clock yet, so that hospital may or may not publish one. Both kinds are listed by drive time only.</li>
+      <li>The hospital list comes from the ERstat hospital index (names only) with coordinates from OpenStreetMap. It can include emergency departments that are closed or on reduced hours, and it may miss some; check with the hospital before driving.</li>
+      <li>Drive times come from OpenStreetMap routing (OSRM) with no traffic or weather; winter roads will be slower.</li>
+      <li>"Waiting for a bed" is admitted patients still in the ED, published live by Peterborough and Northumberland Hills only. Inpatient bed totals are the hospitals' published figures and change slowly; the year or source is in the link.</li>
+    <li>Data is collected every 9 to 15 minutes from each hospital's own public page and published as one file. Code and sources: <a href="https://github.com/adammikulis/canada-er-wait-times">github.com/adammikulis/canada-er-wait-times</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer class="fine">Waits and drive times may be inaccurate. Check the hospital's own page and your route before you leave. Emergency: call 911.</footer>
+<script>
+/* ER wait collector: pulls each hospital's own public wait-time feed.
+   http = {get(url, headers) -> Promise<string>, post(url, headers, body) -> Promise<string>} */
+window.ERCOL = (() => {
+  const CL = {
+    dd23: 'https://wabi-canada-central-b-primary-api.analysis.windows.net',
+    ea73: 'https://wabi-canada-central-c-primary-api.analysis.windows.net',
+    '52fb': 'https://wabi-canada-central-b-primary-api.analysis.windows.net',
+    '6578': 'https://wabi-canada-central-b-primary-api.analysis.windows.net'
+  };
+  const TEN = {
+    dd23: 'dd23214d-6242-41af-b90e-9f02957ebdb8', ea73: 'ea73f753-6976-419e-952a-d3fd7aae0ba4',
+    '52fb': '52fb5057-5b8b-4ae8-9cf7-826e13cc6a0a', '6578': '6578066a-ea1c-4250-a975-aa07b2d1e82f'
+  };
+
+  const mins = s => {
+    if (s == null) return null;
+    if (typeof s === 'number') return s;
+    const t = String(s).toLowerCase();
+    const h = t.match(/(\d+)\s*h/), m = t.match(/(\d+)\s*m(?!o)/);
+    if (!h && !m) return null;
+    return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0);
+  };
+
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const p2 = n => String(n).padStart(2, '0');
+  // Power BI datetimes arrive as local wall-clock time encoded as UTC
+  const wall = ms => { if (typeof ms !== 'number') return null; const d = new Date(ms); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); };
+  const local = ms => { const d = new Date(ms); return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+
+  function decode(j) {
+    const ds = j && j.results && j.results[0].result.data.dsr.DS[0];
+    if (!ds) throw new Error('no data');
+    const dicts = ds.ValueDicts || {};
+    let S = null, prev = [];
+    return (ds.PH[0].DM0 || []).map(row => {
+      if (row.S) S = row.S;
+      const R = row.R || 0, N = row['Ø'] || 0;
+      const C = row.C || S.map(s => row[s.N]).filter(v => v !== undefined);
+      let ci = 0;
+      const v = S.map((s, i) => {
+        if (R >> i & 1) return prev[i];
+        if (N >> i & 1) return null;
+        let x = C[ci++];
+        if (s.DN && typeof x === 'number') x = dicts[s.DN][x];
+        return x;
+      });
+      prev = v;
+      return v;
+    });
+  }
+
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  let last = 0;
+  const pace = async () => { const gap = 3000 + Math.random() * 2000, w = last + gap - Date.now(); if (w > 0) await nap(w); last = Date.now(); };
+  const paced = http => ({ get: async (u, h) => { await pace(); return http.get(u, h); }, post: async (u, h, b) => { await pace(); return http.post(u, h, b); } });
+
+  async function pbi(http, t, key, model, entity, items) {
+    const sel = items.map(([k, p]) => {
+      const src = { Expression: { SourceRef: { Source: 'e' } }, Property: p };
+      if (k === 'C') return { Column: src, Name: p };
+      if (k === 'M') return { Measure: src, Name: p };
+      return { Aggregation: { Expression: { Column: src }, Function: 0 }, Name: 'Sum(' + p + ')' };
+    });
+    const body = JSON.stringify({
+      version: '1.0.0', modelId: model,
+      queries: [{ Query: { Commands: [{ SemanticQueryDataShapeCommand: {
+        Query: { Version: 2, From: [{ Name: 'e', Entity: entity, Type: 0 }], Select: sel },
+        Binding: { Primary: { Groupings: [{ Projections: sel.map((_, i) => i) }] },
+          DataReduction: { DataVolume: 3, Primary: { Window: { Count: 500 } } }, Version: 1 }
+      } }] } }]
+    });
+    const hdr = { 'X-PowerBI-ResourceKey': key, 'Content-Type': 'application/json' };
+    const go = async () => decode(JSON.parse(await http.post(CL[t] + '/public/reports/querydata?synchronous=true', hdr, body)));
+    // one gentle retry after a pause; a feed still failing waits for the next cycle
+    try { return await go(); } catch (e) { await nap(10000); try { return await go(); } catch (e2) { if (!/HTTP 4\d\d|no data/.test(String(e2 && e2.message))) throw e2; } }
+    {
+      // cluster moved: ask Power BI's public router, then retry once
+      const r = JSON.parse(await http.get('https://api.powerbi.com/public/routing/cluster/' + TEN[t], {}));
+      CL[t] = String(r.FixedClusterUri).replace(/\/$/, '').replace('-redirect.', '-api.');
+      return await go();
+    }
+  }
+
+  const MT = [['M', 'Combined TAT Display'], ['M', 'Patients Waiting for PIA'], ['M', 'Patients Waiting for IP Bed'], ['M', 'Patients Currently in ED'], ['M', 'Refresh Time']];
+  const mt = (key, model) => async http => {
+    const [r] = await pbi(http, 'dd23', key, model, 'Measures Table', MT);
+    return { wait: mins(r[0]), label: r[0], waiting: r[1], ipBed: r[2], inED: r[3], updatedText: wall(r[4]) };
+  };
+  const ovh = (key, model, ent) => async http => {
+    const [r] = await pbi(http, '52fb', key, model, ent, [['M', 'Formatted PIA Prediction'], ['M', 'Last Refreshed'], ['S', 'PatientsWaitingCount']]);
+    return { wait: mins(r[0]), label: r[0], waiting: r[2], updatedText: String(r[1] || '').replace(/^Last refreshed:\s*/i, '') };
+  };
+
+  const SOURCES = [
+    { ids: ['prhc'], run: async h => ({ prhc: await mt('bde3ea7c-e948-45e5-a6f0-58acd903376f', 5476081)(h) }) },
+    { ids: ['nhh'], run: async h => ({ nhh: await mt('fa735ecf-ec4b-468e-b658-7619ff87ed39', 5476086)(h) }) },
+    { ids: ['uxb'], run: async h => ({ uxb: await ovh('3150cd19-7a8a-4e93-a71d-10f734a2e414', 4429714, 'PublicAccess_MLPredictions_PIA_UXB')(h) }) },
+    { ids: ['msh'], run: async h => ({ msh: await ovh('485b93c6-6cba-45a1-964f-c1d0a1770c8e', 4429603, 'PublicAccess_MLPredictions_PIA_MSH')(h) }) },
+    { ids: ['sl'], run: async h => {
+      const [[w, tot, tbs, tr, los]] = await pbi(h, '6578', '26f6551d-2364-4585-8a5f-ad33a0c90d8f', 3722107, 'PBI RP_EDWaittimeClock_Avg30Days',
+        [['S', 'CurWaitMinutes'], ['S', 'CurTotalPatients'], ['S', 'CurTobeSeen'], ['S', 'CurBeingTreated'], ['S', 'CurLOSNonAdmitHours']]);
+      let up = null;
+      try { up = (await pbi(h, '6578', '26f6551d-2364-4585-8a5f-ad33a0c90d8f', 3722107, 'PBI RP_EDWaittimeClock_Avg30Days', [['C', 'LoadDateTime']]))[0][0]; } catch (e) {}
+      return { sl: { wait: w, label: w + ' min', waiting: tbs, inED: tot, treated: tr, losHours: los, updatedText: wall(up) } };
+    } },
+    { ids: ['lho', 'lhb', 'lhpp', 'lhap'], run: async h => {
+      const rows = await pbi(h, 'ea73', 'b063407e-4c2e-48b6-b9fa-b9fd16f62d3c', 490536, 'EpicEmailImport',
+        [['C', 'Site'], ['M', 'AvgWait'], ['M', 'PercentileWait'], ['M', 'WaitingRoom'], ['M', 'TotalPts'], ['M', 'DataDate'], ['M', 'CombinedTotalWait']]);
+      const map = { LHO: 'lho', LHB: 'lhb', LHPP: 'lhpp', LHAP: 'lhap' }, out = {};
+      for (const [site, avg, pct, wr, tot, dd, comb] of rows) {
+        const id = map[site]; if (!id) continue;
+        // the clock shows CombinedTotalWait ("X to Y"); use it, falling back to the raw measures
+        const parts = String(comb || '').split(/\bto\b/i);
+        const lo = mins(parts[0]) ?? mins(avg), hi = (parts[1] ? mins(parts[1]) : null) ?? mins(pct);
+        out[id] = { wait: lo, lo, hi, hiPlus: /more/i.test(comb || ''), label: String(comb || '').replace(/\s+/g, ' '), waiting: wr, inED: tot, updatedText: dd };
+      }
+      return out;
+    } },
+    { ids: ['hhgeo', 'hhmil', 'hhoak'], run: async h => {
+      // Halton Healthcare: server-rendered page, one clock block per hospital
+      const t = await h.get('https://www.haltonhealthcare.on.ca/emergency-department', {});
+      const up = (t.match(/Last Updated:\s*([^<]+)/) || [])[1];
+      const map = { georgetown: 'hhgeo', milton: 'hhmil', oakville: 'hhoak' }, res = {};
+      const fm = w => w < 60 ? w + ' min' : Math.floor(w / 60) + ' h ' + (w % 60) + ' min';
+      for (const m of t.matchAll(/<span class="location">[\s\S]*?<strong[^>]*>\s*([^<]+?)\s*<\/strong>[\s\S]*?<span class="wait-time">[\s\S]*?<strong[^>]*>\s*([^<]+?)\s*<\/strong>/g)) {
+        const id = map[m[1].trim().toLowerCase()]; if (!id) continue;
+        const hh = m[2].match(/(\d+)\s*Hour/i), mm = m[2].match(/(\d+)\s*Minute/i);
+        if (!hh && !mm) continue;
+        const w = (hh ? +hh[1] * 60 : 0) + (mm ? +mm[1] : 0);
+        res[id] = { wait: w, label: fm(w), updatedText: up ? up.trim() : null };
+      }
+      if (!Object.keys(res).length) throw new Error('Halton page layout changed');
+      return res;
+    } },
+    { ids: ['ab-ach','ab-fmc','ab-plc','ab-rgh','ab-shck','ab-shc','ab-dgh','ab-fsch','ab-gn','ab-leduc','ab-misc','ab-nechc','ab-rah','ab-stollery','ab-strath','ab-sturgeon','ab-uah','ab-westview','ab-rdrh','ab-chinook','ab-mhrh','ab-gprh','ab-nlrhc'], run: async h => {
+      // Alberta Health Services: the wait-time page's own JSON, one request for the whole province
+      const j = JSON.parse(await h.get('https://www.albertahealthservices.ca/Webapps/WaitTimes/api/waittimes/en', {}));
+      const idOf = { "Alberta Children's Hospital": 'ab-ach', 'Foothills Medical Centre': 'ab-fmc', 'Peter Lougheed Centre': 'ab-plc', 'Rockyview General Hospital': 'ab-rgh', 'Children\'s emergency': 'ab-shck', 'Adult emergency': 'ab-shc', 'Devon General Hospital': 'ab-dgh', 'Fort Sask Community Hospital': 'ab-fsch', 'Grey Nuns Community Hospital': 'ab-gn', 'Leduc Community Hospital': 'ab-leduc', 'Misericordia Community Hospital': 'ab-misc', 'Northeast Community Health Centre': 'ab-nechc', 'Royal Alexandra Hospital': 'ab-rah', "Stollery Children's Hospital": 'ab-stollery', 'Strathcona Community Hospital': 'ab-strath', 'Sturgeon Community Hospital': 'ab-sturgeon', 'University of Alberta Hospital': 'ab-uah', 'WestView Health Centre': 'ab-westview', 'Red Deer Regional Hospital': 'ab-rdrh', 'Chinook Regional Hospital': 'ab-chinook', 'Medicine Hat Regional Hospital': 'ab-mhrh', 'Grande Prairie Regional Hospital': 'ab-gprh', 'Northern Lights Regional Health Centre': 'ab-nlrhc' };
+      const fm = w => w < 60 ? w + ' min' : Math.floor(w / 60) + ' h ' + (w % 60) + ' min';
+      const res = {};
+      for (const city of Object.values(j)) for (const e of (city.Emergency || [])) {
+        const names = String(e.Name).split('[;]'), waits = String(e.WaitTime).split('[;]'), splits = e.SplitFacility ? String(e.SplitFacility).split('[;]') : [];
+        names.forEach((n, i) => {
+          const id = idOf[splits[i] || n.trim()]; if (!id) return;
+          const m = String(waits[i] || '').match(/(\d+)\s*hr\s*(\d+)\s*min/i); if (!m) return;
+          const w = +m[1] * 60 + +m[2];
+          res[id] = { wait: w, label: fm(w), updatedText: null };
+        });
+      }
+      if (!Object.keys(res).length) throw new Error('Alberta feed layout changed');
+      return res;
+    } },
+    { ids: ['rmh'], run: async h => {
+      const j = JSON.parse(await h.get('https://rmh-predict.oculys.com/api/WaitTimes/?clientId=RMH&siteId=RMH', {}));
+      const s = j.sites[0];
+      if (s.isDown) throw new Error(s.downtimeMessage || 'clock offline');
+      const est = s.estimatedWaitTime, cap = s.maxRoundHours || 6;
+      return { rmh: { wait: Math.round(est * 60), label: est >= cap ? cap + '+ hrs' : (Math.round(est * 2) / 2) + ' hrs', waiting: s.patientsWaiting, treated: s.patientsInTreatment, inED: s.totalPatients, updatedText: local(Date.parse(s.lastUpdate)) } };
+    } }
+  ];
+
+  async function collect(http, onPart, want) {
+    const h = {}, errs = {};
+    // strictly one request at a time, 3-5 s apart (see pace), in a shuffled order
+    const p = paced(http), list = SOURCES.filter(s => !want || s.ids.some(i => want.has(i))).sort(() => Math.random() - 0.5);
+    for (const s of list) {
+      try { Object.assign(h, await s.run(p)); onPart && onPart(h, errs); }
+      catch (e) { for (const id of s.ids) errs[id] = String(e && e.message || e).slice(0, 300); onPart && onPart(h, errs); }
+    }
+    return { at: Date.now(), h, errs };
+  }
+  return { collect, mins };
+})();
+
+</script>
+<script>
+{
+const RV=1; // registry version: saved drive times are recomputed when this changes
+const H=[{"id":"prhc","n":"Peterborough Regional Health Centre","t":"Peterborough","a":"1 Hospital Dr, Peterborough","la":44.29964,"lo":-78.34813,"u":"https://www.prhc.on.ca/healthcare-services/ed-wait-times/","beds":"≈460–500","bs":"https://centraleastontario.cioc.ca/record/SHA0687"},{"id":"rmh","n":"Ross Memorial Hospital","t":"Lindsay","a":"10 Angeline St N, Lindsay","la":44.3532,"lo":-78.7508,"u":"https://rmh-predict.oculys.com/","beds":"198","bs":"https://rmh.org/about-ross-memorial"},{"id":"nhh","n":"Northumberland Hills Hospital","t":"Cobourg","a":"1000 DePalma Dr, Cobourg","la":43.97678,"lo":-78.19846,"u":"https://nhh.ca/patients/wait-times","beds":"104 funded (2019) +10 (2023)","bs":"https://globalnews.ca/news/9919529/ontario-provides-cobourg-hospital-with-5-5m-for-more-beds-base-funding"},{"id":"lhb","n":"Lakeridge Health Bowmanville","t":"Bowmanville","a":"47 Liberty St S, Bowmanville","la":43.90929,"lo":-78.67798,"u":"https://edwt.lh.ca/"},{"id":"cmh","n":"Campbellford Memorial Hospital","t":"Campbellford","a":"146 Oliver Rd, Campbellford","la":44.31284,"lo":-77.78992,"u":"https://cmh.ca/","beds":"34–38","bs":"https://cmh.ca/about-cmh","none":1},{"id":"lho","n":"Lakeridge Health Oshawa","t":"Oshawa","a":"1 Hospital Ct, Oshawa","la":43.90545,"lo":-78.86895,"u":"https://edwt.lh.ca/"},{"id":"lhpp","n":"Lakeridge Health Port Perry","t":"Port Perry","a":"451 Paxton St, Port Perry","la":44.10517,"lo":-78.95442,"u":"https://edwt.lh.ca/"},{"id":"lhap","n":"Lakeridge Health Ajax Pickering","t":"Ajax","a":"580 Harwood Ave S, Ajax","la":43.83739,"lo":-79.0174,"u":"https://edwt.lh.ca/"},{"id":"msh","n":"Markham Stouffville Hospital","t":"Markham","a":"381 Church St, Markham","la":43.88351,"lo":-79.23186,"u":"https://www.oakvalleyhealth.ca/emergency-wait-times-at-markham-stouffville-hospital/"},{"id":"uxb","n":"Uxbridge Hospital","t":"Uxbridge","a":"4 Campbell Dr, Uxbridge","la":44.10295,"lo":-79.1272,"u":"https://www.oakvalleyhealth.ca/emergency-wait-times-at-uxbridge-hospital/","beds":"20","bs":"https://oakvalleyhealth.ca/our-sites/uxbridge-site"},{"id":"shnc","n":"Scarborough Centenary Hospital","t":"Scarborough","a":"2867 Ellesmere Rd, Toronto","la":43.78109,"lo":-79.20544,"u":"https://www.shn.ca/","none":1},{"id":"shng","n":"Scarborough General Hospital","t":"Scarborough","a":"3050 Lawrence Ave E, Toronto","la":43.75647,"lo":-79.24773,"u":"https://www.shn.ca/","none":1},{"id":"tmh","n":"Trenton Memorial Hospital","t":"Trenton","a":"242 King St, Trenton","la":44.09915,"lo":-77.5876,"u":"https://quintehealth.ca/","beds":"26","bs":"https://tmhfoundation.com/about/","none":1},{"id":"bgh","n":"Belleville General Hospital","t":"Belleville","a":"265 Dundas St E, Belleville","la":44.16329,"lo":-77.36617,"u":"https://quintehealth.ca/","none":1},{"id":"nhdh","n":"North Hastings Hospital","t":"Bancroft","a":"1H Manor Lane, Bancroft","la":45.05489,"lo":-77.86445,"u":"https://quintehealth.ca/","beds":"8","bs":"https://quintehealth.ca/career-centre/working-at-our-hospitals/","none":1},{"id":"sl","n":"Southlake Health","t":"Newmarket","a":"596 Davis Dr, Newmarket","la":44.06028,"lo":-79.45168,"u":"https://southlake.ca/ed-wait-times/","beds":"406–504","bs":"https://southlake.ca/?p=6822"},{"id":"hal","n":"Haliburton Hospital","t":"Haliburton","a":"7199 Gelert Rd, Haliburton","la":45.03852,"lo":-78.52949,"u":"https://hhhs.ca/","none":1},{"id":"osmh","n":"Orillia Soldiers' Memorial Hospital","t":"Orillia","a":"170 Colborne St W, Orillia","la":44.60491,"lo":-79.4258,"u":"https://www.osmh.on.ca/","none":1},{"id":"pecmh","n":"Prince Edward County Memorial Hospital","t":"Picton","a":"403 Main St E, Picton","la":44.01558,"lo":-77.13791,"u":"https://quintehealth.ca/","none":1},{"id":"erie-shores-healthcare-leamington","n":"Erie Shores HealthCare","t":"Leamington","a":"194 Talbot Street West, Leamington N8H 1N9","la":42.04897,"lo":-82.61458,"unk":1},{"id":"windsor-regional-hospital-ouellette-camp","n":"Windsor Regional Hospital - Ouellette Campus","t":"Windsor","a":"1030 Ouellette Avenue, Windsor N9A 1E1","la":42.30847,"lo":-83.03204,"unk":1},{"id":"chatham-kent-health-alliance-chatham-sit","n":"Chatham-Kent Health Alliance - Chatham Site","t":"Chatham","a":"80 Grand Avenue West, Chatham N7M 5L9","la":42.40488,"lo":-82.19405,"unk":1},{"id":"st-thomas-elgin-general-hospital-st-thom","n":"St Thomas-Elgin General Hospital","t":"St. Thomas","a":"189 Elm Street, St. Thomas N5R 5C4","la":42.76317,"lo":-81.18037,"unk":1},{"id":"norfolk-general-hospital-simcoe","n":"Norfolk General Hospital","t":"Simcoe","a":"365 West Street, Simcoe N3Y 1T7","la":42.8353,"lo":-80.3139,"unk":1},{"id":"tillsonburg-district-memorial-hospital-t","n":"Tillsonburg District Memorial Hospital","t":"Tillsonburg","a":"167 Rolph Street, Tillsonburg N4G 3Y9","la":42.86334,"lo":-80.7356,"unk":1},{"id":"charlotte-elanor-englehart-hospital-petr","n":"Charlotte Elanor Englehart Hospital","t":"Petrolia","a":"450 Blanche Street, Petrolia N0N 1R0","la":42.87822,"lo":-82.14729,"unk":1},{"id":"haldimand-war-memorial-hospital-dunnvill","n":"Haldimand War Memorial Hospital","t":"Dunnville","a":"400 Broad Street West, Dunnville N1A 2P7","la":42.90546,"lo":-79.62511,"unk":1},{"id":"west-haldimand-general-hospital-hagersvi","n":"West Haldimand General Hospital","t":"Hagersville","a":"75 Parkview Road, Hagersville","la":42.95851,"lo":-80.04452,"unk":1},{"id":"victoria-hospital-lhsc-london","n":"Victoria Hospital (LHSC)","t":"London","a":"800 Commissioners Road East, London N6A 5W9","la":42.96026,"lo":-81.22547,"unk":1},{"id":"strathroy-middlesex-general-hospital-str","n":"Strathroy Middlesex General Hospital","t":"Strathroy","a":"395 Carrie Street, Strathroy N7G 3J4","la":42.96107,"lo":-81.63368,"unk":1},{"id":"bluewater-health-sarnia-sarnia","n":"Bluewater Health - Sarnia","t":"Sarnia","a":"89 Norman Street, Sarnia N7T 6S3","la":42.97675,"lo":-82.39034,"unk":1},{"id":"welland-hospital-niagara-health-welland","n":"Welland Hospital (Niagara Health)","t":"Welland","a":"65 Third Street, Welland L3B 4W6","la":42.97874,"lo":-79.24861,"unk":1},{"id":"st-joseph-s-hospital-london-london","n":"St. Joseph's Hospital (London)","t":"London","a":"268 Grosvenor Street, London N6A 4V2","la":43.00059,"lo":-81.25456,"unk":1},{"id":"university-hospital-lhsc-london","n":"University Hospital (LHSC)","t":"London","a":"375 South Street, London N6A 4G5","la":43.01301,"lo":-81.27498,"unk":1},{"id":"alexandra-hospital-ingersoll","n":"Alexandra Hospital","t":"Ingersoll","a":"29 Noxon Street, Ingersoll N5C 3V6","la":43.03172,"lo":-80.87594,"unk":1},{"id":"woodstock-general-hospital-woodstock","n":"Woodstock General Hospital","t":"Woodstock","a":"270 Riddell Street, Woodstock N4S 6N6","la":43.10695,"lo":-80.7532,"unk":1},{"id":"brantford-general-hospital-brantford","n":"Brantford General Hospital","t":"Brantford","a":"200 Terrace Hill Street, Brantford N3R 1G9","la":43.15185,"lo":-80.27623,"unk":1},{"id":"west-lincoln-memorial-hospital-grimsby","n":"West Lincoln Memorial Hospital","t":"Grimsby","a":"169 Main Street East, Grimsby L3M 1P3","la":43.18918,"lo":-79.54143,"unk":1},{"id":"juravinski-hospital-hamilton","n":"Juravinski Hospital","t":"Hamilton","a":"699 Concession Street, Hamilton L8V 5C2","la":43.23993,"lo":-79.84489,"unk":1},{"id":"st-joseph-s-healthcare-hamilton-charlton","n":"St. Joseph's Healthcare Hamilton - Charlton Campus","t":"Hamilton","a":"50 Charlton Avenue East, Hamilton L8N 4A6","la":43.24838,"lo":-79.87109,"unk":1},{"id":"st-marys-memorial-hospital-st-marys","n":"St. Marys Memorial Hospital","t":"St. Marys","a":"267 Queen Street West, St. Marys N4X 1B6","la":43.25923,"lo":-81.15163,"unk":1},{"id":"mcmaster-university-medical-centre-hamil","n":"McMaster University Medical Centre","t":"Hamilton","a":"1200 Main Street West, Hamilton L8N 3Z5","la":43.25955,"lo":-79.91738,"unk":1},{"id":"hamilton-general-hospital-hamilton","n":"Hamilton General Hospital","t":"Hamilton","a":"237 Barton Street East, Hamilton L8L 2X2","la":43.26231,"lo":-79.85543,"unk":1},{"id":"joseph-brant-hospital-burlington","n":"Joseph Brant Hospital","t":"Burlington","a":"1230 North Shore Boulevard, Burlington L7R 1W7","la":43.31717,"lo":-79.80275,"unk":1},{"id":"south-huron-hospital-exeter","n":"South Huron Hospital","t":"Exeter","a":"24 Huron Street West, Exeter N0M 1S2","la":43.34385,"lo":-81.48083,"unk":1},{"id":"stratford-general-hospital-stratford","n":"Stratford General Hospital","t":"Stratford","a":"46 General Hospital Drive, Stratford N5A 2Y6","la":43.36806,"lo":-80.99681,"unk":1},{"id":"cambridge-memorial-hospital-cambridge","n":"Cambridge Memorial Hospital","t":"Cambridge","a":"700 Coronation Boulevard, Cambridge N1R 3G2","la":43.37836,"lo":-80.32881,"unk":1},{"id":"hhoak","n":"Oakville Trafalgar Memorial Hospital","t":"Oakville","a":"3001 Hospital Drive, Oakville L6M 0L8","la":43.45171,"lo":-79.76488,"u":"https://www.haltonhealthcare.on.ca/emergency-department"},{"id":"hhmil","n":"Milton District Hospital","t":"Milton","a":"725 Bronte Street South, Milton L9T 9K1","la":43.49703,"lo":-79.86864,"u":"https://www.haltonhealthcare.on.ca/emergency-department"},{"id":"seaforth-community-hospital-seaforth","n":"Seaforth Community Hospital","t":"Seaforth","a":"24 Centennial Drive, Seaforth N0K 1W0","la":43.55182,"lo":-81.38416,"unk":1},{"id":"guelph-general-hospital-guelph","n":"Guelph General Hospital","t":"Guelph","a":"115 Delhi Street, Guelph N1E 4J4","la":43.55596,"lo":-80.25242,"unk":1},{"id":"credit-valley-hospital-mississauga","n":"Credit Valley Hospital","t":"Mississauga","a":"2200 Eglinton Avenue West, Mississauga L5M 2N1","la":43.55944,"lo":-79.70371,"unk":1},{"id":"clinton-public-hospital-clinton","n":"Clinton Public Hospital","t":"Clinton","a":"98 Shipley Street, Clinton N0M 1L0","la":43.62174,"lo":-81.54309,"unk":1},{"id":"st-joseph-s-health-centre-toronto","n":"St. Joseph's Health Centre","t":"Toronto","a":"30 The Queensway, Toronto M6R 1B5","la":43.64044,"lo":-79.45015,"unk":1},{"id":"hhgeo","n":"Georgetown Hospital","t":"Georgetown","a":"1 Princess Anne Drive, Georgetown L7G 2B8","la":43.64461,"lo":-79.93373,"u":"https://www.haltonhealthcare.on.ca/emergency-department"},{"id":"toronto-western-hospital-toronto","n":"Toronto Western Hospital","t":"Toronto","a":"399 Bathurst Street, Toronto M5T 2S8","la":43.65357,"lo":-79.4055,"unk":1},{"id":"st-michael-s-hospital-toronto","n":"St. Michael's Hospital","t":"Toronto","a":"30 Bond Street, Toronto M5B 1W8","la":43.65364,"lo":-79.37781,"unk":1},{"id":"hospital-for-sick-children-toronto","n":"Hospital for Sick Children","t":"Toronto","a":"555 University Avenue, Toronto M5G 1X8","la":43.65727,"lo":-79.38756,"unk":1},{"id":"mount-sinai-hospital-toronto","n":"Mount Sinai Hospital","t":"Toronto","a":"600 University Avenue, Toronto M5G 1X5","la":43.65745,"lo":-79.39032,"unk":1},{"id":"toronto-general-hospital-toronto","n":"Toronto General Hospital","t":"Toronto","a":"200 Elizabeth Street, Toronto M5G 2C4","la":43.6586,"lo":-79.38816,"unk":1},{"id":"michael-garron-hospital-toronto","n":"Michael Garron Hospital","t":"Toronto","a":"825 Coxwell Avenue, Toronto M4C 3E7","la":43.69016,"lo":-79.32502,"unk":1},{"id":"groves-memorial-community-hospital-fergu","n":"Groves Memorial Community Hospital","t":"Fergus","a":"131 Frederick Campbell Street, Fergus N1M 0H3","la":43.69729,"lo":-80.39382,"unk":1},{"id":"sunnybrook-health-sciences-centre-bayvie","n":"Sunnybrook Health Sciences Centre - Bayview Campus","t":"Toronto","a":"2075 Bayview Avenue, Toronto M4N 3M5","la":43.72275,"lo":-79.37554,"unk":1},{"id":"etobicoke-general-hospital-etobicoke","n":"Etobicoke General Hospital","t":"Etobicoke","a":"101 Humber College Boulevard, Etobicoke M9V 1R8","la":43.72908,"lo":-79.59789,"unk":1},{"id":"listowel-memorial-hospital-listowel","n":"Listowel Memorial Hospital","t":"Listowel","a":"255 Elizabeth Street East, Listowel N4W 2P5","la":43.73271,"lo":-80.94926,"unk":1},{"id":"brampton-civic-hospital-brampton","n":"Brampton Civic Hospital","t":"Brampton","a":"2100 Bovaird Drive East, Brampton L6R 3J7","la":43.74694,"lo":-79.74383,"unk":1},{"id":"alexandra-marine-and-general-hospital-go","n":"Alexandra Marine and General Hospital","t":"Goderich","a":"120 Napier Street, Goderich N7A 1W5","la":43.74988,"lo":-81.70582,"unk":1},{"id":"north-york-general-hospital-branson-nort","n":"North York General Hospital - Branson","t":"North York","a":"555 Finch Avenue West, Toronto M2R 1N5","la":43.77143,"lo":-79.44729,"unk":1},{"id":"scarborough-health-network-birchmount-ho","n":"Scarborough Health Network - Birchmount Hospital","t":"Toronto","a":"3030 Birchmount Road, Toronto M1W 3W3","la":43.80174,"lo":-79.3092,"unk":1},{"id":"palmerston-district-hospital-palmerston","n":"Palmerston & District Hospital","t":"Palmerston","a":"500 Whites Road, Palmerston N0G 2P0","la":43.83888,"lo":-80.84303,"unk":1},{"id":"cortellucci-vaughan-hospital-vaughan","n":"Cortellucci Vaughan Hospital","t":"Vaughan","a":"3200 Major Mackenzie Drive West, Vaughan L6A 1S1","la":43.84979,"lo":-79.54329,"unk":1},{"id":"mackenzie-health-richmond-hill-hospital-","n":"MacKenzie Health - Richmond Hill Hospital","t":"Richmond Hill","a":"10 Trench Street, Richmond Hill L4C 4Z3","la":43.87107,"lo":-79.45086,"unk":1},{"id":"wingham-and-district-hospital-wingham","n":"Wingham and District Hospital","t":"Wingham","a":"270 Carling Terrace, Wingham N0G 2W0","la":43.88486,"lo":-81.3067,"unk":1},{"id":"headwaters-health-care-centre-dufferin-o","n":"Headwaters Health Care Centre - Dufferin","t":"Orangeville","a":"100 Rolling Hills Drive, Orangeville L9W 4X9","la":43.91991,"lo":-80.07404,"unk":1},{"id":"louise-marshall-hospital-mount-forest","n":"Louise Marshall Hospital","t":"Mount Forest","a":"630 Dublin Street, Mount Forest N0G 2L3","la":43.974,"lo":-80.73752,"unk":1},{"id":"hanover-and-district-hospital-hanover","n":"Hanover and District Hospital","t":"Hanover","a":"90 7th Avenue, Hanover N4N 1N1","la":44.14162,"lo":-81.02953,"unk":1},{"id":"stevenson-memorial-hospital-alliston","n":"Stevenson Memorial Hospital","t":"Alliston","a":"200 Fletcher Crescent, Alliston L9R 1W7","la":44.15543,"lo":-79.87487,"unk":1},{"id":"durham-hospital-durham","n":"Durham Hospital","t":"Durham","a":"320 College Street North, Durham N0G 1R0","la":44.17994,"lo":-80.82965,"unk":1},{"id":"kincardine-and-district-general-hospital","n":"Kincardine and District General Hospital","t":"Kincardine","a":"1199 Queen Street, Kincardine N2Z 1G6","la":44.18846,"lo":-81.62504,"unk":1},{"id":"kingston-general-hospital-kingston","n":"Kingston General Hospital","t":"Kingston","a":"76 Stuart Street, Kingston K7L 2V7","la":44.22367,"lo":-76.49338,"unk":1},{"id":"lennox-and-addington-county-general-hosp","n":"Lennox and Addington County General Hospital","t":"Napanee","a":"8 Richmond Park Drive, Napanee K7R 2Z4","la":44.23982,"lo":-76.96711,"unk":1},{"id":"chesley-hospital-chesley","n":"Chesley Hospital","t":"Chesley","a":"39 2nd Street South East, Chesley N0G 1L0","la":44.29863,"lo":-81.09316,"unk":1},{"id":"markdale-hospital-markdale","n":"Markdale Hospital","t":"Markdale","a":"220 Toronto Street South, Markdale N0C 1H0","la":44.31351,"lo":-80.64541,"unk":1},{"id":"royal-victoria-regional-health-centre-ba","n":"Royal Victoria Regional Health Centre","t":"Barrie","a":"201 Georgian Drive, Barrie L4M 6M2","la":44.4149,"lo":-79.66304,"unk":1},{"id":"southampton-hospital-southampton","n":"Southampton Hospital","t":"Southampton","a":"340 High Street, Southampton N0H 2L0","la":44.49387,"lo":-81.36587,"unk":1},{"id":"collingwood-general-and-marine-hospital-","n":"Collingwood General and Marine Hospital","t":"Collingwood","a":"459 Hume Street, Collingwood L9Y 1W9","la":44.50021,"lo":-80.20411,"unk":1},{"id":"owen-sound-hospital-owen-sound","n":"Owen Sound Hospital","t":"Owen Sound","a":"1800 8th Street East, Owen Sound N4K 6M9","la":44.56985,"lo":-80.91191,"unk":1},{"id":"brockville-general-hospital-brockville","n":"Brockville General Hospital","t":"Brockville","a":"75 Charles Street, Brockville K6V 1S8","la":44.59787,"lo":-75.68135,"unk":1},{"id":"meaford-hospital-meaford","n":"Meaford Hospital","t":"Meaford","a":"229 Nelson Street West, Meaford N4L 1A3","la":44.6058,"lo":-80.59957,"unk":1},{"id":"wiarton-hospital-wiarton","n":"Wiarton Hospital","t":"Wiarton","a":"369 Mary Street, Wiarton N0H 2T0","la":44.73682,"lo":-81.13822,"unk":1},{"id":"perth-and-smiths-falls-district-hospital","n":"Perth and Smiths Falls District Hospital - Smiths Falls Site","t":"Smiths Falls","a":"60 Cornelia Street West, Smiths Falls K7A 2H9","la":44.90717,"lo":-76.02704,"unk":1},{"id":"lion-s-head-hospital-lion-s-head","n":"Lion's Head Hospital","t":"Lion's Head","a":"22 Moore Street, Lion's Head N0H 1W0","la":44.98628,"lo":-81.24897,"unk":1},{"id":"kemptville-district-hospital-kemptville","n":"Kemptville District Hospital","t":"Kemptville","a":"2675 Concession Road, Kemptville K0G 1J0","la":45.00979,"lo":-75.64245,"unk":1},{"id":"cornwall-community-hospital-cornwall","n":"Cornwall Community Hospital","t":"Cornwall","a":"840 McConnell Avenue, Cornwall K6H 5S5","la":45.03068,"lo":-74.71806,"unk":1},{"id":"south-muskoka-memorial-hospital-bracebri","n":"South Muskoka Memorial Hospital","t":"Bracebridge","a":"75 Ann Street, Bracebridge P1L 2E4","la":45.04778,"lo":-79.31469,"unk":1},{"id":"carleton-place-and-district-memorial-hos","n":"Carleton Place and District Memorial Hospital","t":"Carleton Place","a":"211 Lake Avenue East, Carleton Place K7C 1J4","la":45.14114,"lo":-76.13688,"unk":1},{"id":"almonte-general-hospital-almonte","n":"Almonte General Hospital","t":"Almonte","a":"75 Spring Street, Almonte K0A 1A0","la":45.22965,"lo":-76.18747,"unk":1},{"id":"glengarry-memorial-hospital-alexandria","n":"Glengarry Memorial Hospital","t":"Alexandria","a":"20260 County Road 43, Alexandria K0C 1A0","la":45.30623,"lo":-74.64413,"unk":1},{"id":"queensway-carleton-hospital-ottawa","n":"Queensway Carleton Hospital","t":"Ottawa","a":"3045 Baseline Road, Ottawa K2H 8P4","la":45.33514,"lo":-75.8079,"unk":1},{"id":"huntsville-district-memorial-hospital-hu","n":"Huntsville District Memorial Hospital","t":"Huntsville","a":"100 Frank Miller Drive, Huntsville P1H 1H7","la":45.33922,"lo":-79.20574,"unk":1},{"id":"west-parry-sound-health-centre-parry-sou","n":"West Parry Sound Health Centre","t":"Parry Sound","a":"6 Albert Street, Parry Sound P2A 3A4","la":45.34063,"lo":-80.01742,"unk":1},{"id":"the-ottawa-hospital-civic-campus-ottawa","n":"The Ottawa Hospital - Civic Campus","t":"Ottawa","a":"1053 Carling Avenue, Ottawa K1Y 4E9","la":45.39244,"lo":-75.72189,"unk":1},{"id":"children-s-hospital-of-eastern-ontario-o","n":"Children's Hospital of Eastern Ontario","t":"Ottawa","a":"401 Smyth Road, Ottawa K1H 8L1","la":45.40148,"lo":-75.65146,"unk":1},{"id":"the-ottawa-hospital-general-campus-ottaw","n":"The Ottawa Hospital - General Campus","t":"Ottawa","a":"501 Smyth Road, Ottawa K1H 8L6","la":45.40181,"lo":-75.64649,"unk":1},{"id":"montfort-hospital-ottawa","n":"Montfort Hospital","t":"Ottawa","a":"713 Montreal Road, Ottawa K1K 0T2","la":45.4459,"lo":-75.63941,"unk":1},{"id":"renfrew-victoria-hospital-renfrew","n":"Renfrew Victoria Hospital","t":"Renfrew","a":"499 Raglan Street North, Renfrew K7V 1P6","la":45.48196,"lo":-76.69737,"unk":1},{"id":"hawkesbury-district-general-hospital-haw","n":"Hawkesbury & District General Hospital","t":"Hawkesbury","a":"1111 Ghislain Street, Hawkesbury K6A 3G5","la":45.59968,"lo":-74.60718,"unk":1},{"id":"mindemoya-hospital-mindemoya","n":"Mindemoya Hospital","t":"Mindemoya","a":"2120 Highway 551, Mindemoya P0P 1S0","la":45.73816,"lo":-82.16637,"unk":1},{"id":"pembroke-regional-hospital-pembroke","n":"Pembroke Regional Hospital","t":"Pembroke","a":"705 MacKay Street, Pembroke K8A 1G8","la":45.81473,"lo":-77.10705,"unk":1},{"id":"manitoulin-health-centre-little-current","n":"Manitoulin Health Centre","t":"Little Current","a":"11 Meredith Street West, Little Current P0P 1K0","la":45.97857,"lo":-81.92655,"unk":1},{"id":"deep-river-and-district-hospital-deep-ri","n":"Deep River and District Hospital","t":"Deep River","a":"117 Banting Drive, Deep River K0J 1P0","la":46.09101,"lo":-77.47504,"unk":1},{"id":"blind-river-district-health-centre-blind","n":"Blind River District Health Centre","t":"Blind River","a":"525 Causley Street, Blind River P0R 1B0","la":46.187,"lo":-82.92432,"unk":1},{"id":"espanola-general-hospital-espanola","n":"Espanola General Hospital","t":"Espanola","a":"825 McKinnon Drive, Espanola P5E 1R4","la":46.24878,"lo":-81.78155,"unk":1},{"id":"mattawa-hospital-mattawa","n":"Mattawa Hospital","t":"Mattawa","a":"217 Turcotte Park Road, Mattawa P0H 1V0","la":46.31081,"lo":-78.71363,"unk":1},{"id":"north-bay-regional-health-centre-north-b","n":"North Bay Regional Health Centre","t":"North Bay","a":"50 College Drive, North Bay P1B 5A4","la":46.33488,"lo":-79.499,"unk":1},{"id":"west-nipissing-general-hospital-sturgeon","n":"West Nipissing General Hospital","t":"Sturgeon Falls","a":"725 Coursol Road, Sturgeon Falls P2B 2Y6","la":46.37229,"lo":-79.91761,"unk":1},{"id":"st-joseph-s-general-hospital-elliot-lake","n":"St. Joseph's General Hospital","t":"Elliot Lake","a":"70 Spine Road, Elliot Lake P5A 1X2","la":46.385,"lo":-82.66083,"unk":1},{"id":"health-sciences-north-sudbury","n":"Health Sciences North","t":"Sudbury","a":"41 Ramsey Lake Road, Sudbury P3E 5J1","la":46.46699,"lo":-80.99649,"unk":1},{"id":"sault-area-hospital-sault-ste-marie","n":"Sault Area Hospital","t":"Sault Ste Marie","a":"750 Great Northern Road, Sault Ste. Marie P6B 0A8","la":46.54821,"lo":-84.31145,"unk":1},{"id":"temiskaming-hospital-new-liskeard","n":"Temiskaming Hospital","t":"New Liskeard","a":"421 Shepherdson Road, New Liskeard P0J 1P0","la":47.49562,"lo":-79.69333,"unk":1},{"id":"englehart-and-district-hospital-englehar","n":"Englehart and District Hospital","t":"Englehart","a":"61 Fifth Street, Englehart P0J 1H0","la":47.82294,"lo":-79.88008,"unk":1},{"id":"chapleau-health-services-chapleau","n":"Chapleau Health Services","t":"Chapleau","a":"6 Broomhead Road, Chapleau P0M 1K0","la":47.84098,"lo":-83.41483,"unk":1},{"id":"lady-dunn-health-centre-wawa","n":"Lady Dunn Health Centre","t":"Wawa","a":"17 Government Road, Wawa P0S 1K0","la":48.00048,"lo":-84.7722,"unk":1},{"id":"kirkland-and-district-hospital-kirkland-","n":"Kirkland and District Hospital","t":"Kirkland Lake","a":"145 Government Road East, Kirkland Lake P2N 3P4","la":48.15296,"lo":-80.0151,"unk":1},{"id":"thunder-bay-regional-health-sciences-cen","n":"Thunder Bay Regional Health Sciences Centre","t":"Thunder Bay","a":"980 Oliver Road, Thunder Bay P7B 6V4","la":48.42354,"lo":-89.26959,"unk":1},{"id":"timmins-and-district-hospital-timmins","n":"Timmins and District Hospital","t":"Timmins","a":"700 Ross Avenue East, Timmins P4N 8P2","la":48.48773,"lo":-81.3142,"unk":1},{"id":"bingham-memorial-hospital-matheson","n":"Bingham Memorial Hospital","t":"Matheson","a":"507 Eighth Avenue, Matheson P0K 1N0","la":48.53905,"lo":-80.47044,"unk":1},{"id":"la-verendrye-hospital-fort-frances","n":"La Verendrye Hospital","t":"Fort Frances","a":"110 Victoria Avenue, Fort Frances P9A 2B7","la":48.60643,"lo":-93.3917,"unk":1},{"id":"emo-health-centre-emo","n":"Emo Health Centre","t":"Emo","a":"170 Front Street, Emo P0W 1E0","la":48.63149,"lo":-93.84197,"unk":1},{"id":"rainy-river-health-centre-rainy-river","n":"Rainy River Health Centre","t":"Rainy River","a":"115 Fourth Street, Rainy River P0W 1L0","la":48.71856,"lo":-94.56916,"unk":1},{"id":"wilson-memorial-general-hospital-maratho","n":"Wilson Memorial General Hospital","t":"Marathon","a":"26 Peninsula Road, Marathon P0T 2E0","la":48.7189,"lo":-86.37529,"unk":1},{"id":"atikokan-general-hospital-atikokan","n":"Atikokan General Hospital","t":"Atikokan","a":"120 Dorothy Street, Atikokan P0T 1C0","la":48.754,"lo":-91.59803,"unk":1},{"id":"anson-general-hospital-iroquois-falls","n":"Anson General Hospital","t":"Iroquois Falls","a":"58 Anson Drive, Iroquois Falls P0K 1E0","la":48.76936,"lo":-80.68502,"unk":1},{"id":"mccausland-hospital-terrace-bay","n":"McCausland Hospital","t":"Terrace Bay","a":"20B Cartier Road, Terrace Bay P0T 2W0","la":48.78016,"lo":-87.10716,"unk":1},{"id":"nipigon-district-memorial-hospital-nipig","n":"Nipigon District Memorial Hospital","t":"Nipigon","a":"125 Hogan Road, Nipigon P0T 2J0","la":49.0157,"lo":-88.2761,"unk":1},{"id":"lady-minto-hospital-cochrane","n":"Lady Minto Hospital","t":"Cochrane","a":"241 Eighth Street, Cochrane P0L 1C0","la":49.0707,"lo":-81.0215,"unk":1},{"id":"manitouwadge-general-hospital-manitouwad","n":"Manitouwadge General Hospital","t":"Manitouwadge","a":"1 Health Care Crescent, Manitouwadge P0T 2C0","la":49.12768,"lo":-85.82473,"unk":1},{"id":"hornepayne-community-hospital-hornepayne","n":"Hornepayne Community Hospital","t":"Hornepayne","a":"278 Front Street, Hornepayne P0M 1Z0","la":49.2103,"lo":-84.77348,"unk":1},{"id":"smooth-rock-falls-hospital-smooth-rock-f","n":"Smooth Rock Falls Hospital","t":"Smooth Rock Falls","a":"107 Kelley Road, Smooth Rock Falls P0L 2B0","la":49.27172,"lo":-81.6107,"unk":1},{"id":"sensenbrenner-hospital-kapuskasing","n":"Sensenbrenner Hospital","t":"Kapuskasing","a":"101 Progress Crescent, Kapuskasing P5N 3H5","la":49.42494,"lo":-82.42798,"unk":1},{"id":"notre-dame-hospital-hearst","n":"Notre-Dame Hospital","t":"Hearst","a":"1405 Edward Street, Hearst P0L 1N0","la":49.68548,"lo":-83.67918,"unk":1},{"id":"geraldton-district-hospital-geraldton","n":"Geraldton District Hospital","t":"Geraldton","a":"500 Hogarth Avenue West, Geraldton P0T 1M0","la":49.72348,"lo":-86.95639,"unk":1},{"id":"lake-of-the-woods-district-hospital-keno","n":"Lake-Of-The-Woods District Hospital","t":"Kenora","a":"21 Sylvan Street, Kenora P9N 3W7","la":49.76772,"lo":-94.4993,"unk":1},{"id":"dryden-regional-health-centre-dryden","n":"Dryden Regional Health Centre","t":"Dryden","a":"58 Goodall Street, Dryden P8N 2Z6","la":49.76969,"lo":-92.83924,"unk":1},{"id":"sioux-lookout-meno-ya-win-health-centre-","n":"Sioux Lookout Meno Ya Win Health Centre","t":"Sioux Lookout","a":"1 Meno Ya Win Way, Sioux Lookout P8T 1B4","la":50.10564,"lo":-91.92789,"unk":1},{"id":"red-lake-margaret-cochenour-memorial-hos","n":"Red Lake Margaret Cochenour Memorial Hospital","t":"Red Lake","a":"51 Highway 105, Red Lake P0V 2M0","la":51.01328,"lo":-93.82185,"unk":1},{"id":"weeneebayko-general-hospital-moose-facto","n":"Weeneebayko General Hospital","t":"Moose Factory","a":"19 Hospital Drive, Moose Factory P0L 1W0","la":51.25007,"lo":-80.6172,"unk":1},{"id":"mississauga-hospital-trillium-health-par","n":"Mississauga Hospital (Trillium Health Partners)","t":"Mississauga","a":"100 Queensway West, Mississauga L5B 1B8","la":43.57193,"lo":-79.60808,"unk":1},{"id":"windsor-regional-hospital-met-campus-win","n":"Windsor Regional Hospital - Met Campus","t":"Windsor","a":"1995 Lens Avenue, Windsor N8W 1L9","la":42.30033,"lo":-82.99718,"unk":1},{"id":"grand-river-hospital-wrhn-midtown-kitche","n":"Grand River Hospital (WRHN Midtown)","t":"Kitchener","a":"835 King Street West, Kitchener N2G 1G3","la":43.45629,"lo":-80.51205,"unk":1},{"id":"st-mary-s-general-hospital-wrhn-queen-s-","n":"St. Mary's General Hospital (WRHN Queen's Blvd)","t":"Kitchener","a":"911 Queen's Boulevard, Kitchener N2M 1B2","la":43.43888,"lo":-80.50137,"unk":1},{"id":"niagara-falls-hospital-greater-niagara-g","n":"Niagara Falls Hospital (Greater Niagara General)","t":"Niagara Falls","a":"5546 Portage Road, Niagara Falls L2E 6X2","la":43.09417,"lo":-79.08919,"unk":1},{"id":"georgian-bay-general-hospital-erstat-hur","n":"Georgian Bay General Hospital (ERstat: Huronia District Hospital)","t":"Midland","a":"1112 St. Andrew's Drive, Midland L4R 4P4","la":44.74173,"lo":-79.91424,"unk":1},{"id":"st-francis-memorial-hospital-barry-s-bay","n":"St. Francis Memorial Hospital","t":"Barry's Bay","a":"7 St. Francis Memorial Drive, Barry's Bay K0J 1B0","la":45.48218,"lo":-77.69457,"unk":1},{"id":"winchester-district-memorial-hospital-wi","n":"Winchester District Memorial Hospital","t":"Winchester","a":"566 Louise Street, Winchester K0C 2K0","la":45.08826,"lo":-75.35428,"unk":1},{"id":"humber-river-health-hennick-humber-hospi","n":"Humber River Health - Hennick Humber Hospital","t":"Toronto","a":"1235 Wilson Avenue, Toronto M3M 0B2","la":43.72317,"lo":-79.48942,"unk":1},{"id":"niagara-health-marotta-family-hospital-s","n":"Niagara Health - Marotta Family Hospital","t":"St. Catharines","a":"1200 Fourth Avenue, St. Catharines L2S 0A9","la":43.1533,"lo":-79.27891,"unk":1},{"id":"walkerton-hospital-south-bruce-grey-heal","n":"Walkerton Hospital (South Bruce Grey Health Centre)","t":"Walkerton","a":"21 McGivern Street West, Walkerton N0G 2V0","la":44.12217,"lo":-81.15314,"unk":1},{"id":"four-counties-health-services-newbury","n":"Four Counties Health Services","t":"Newbury","a":"1824 Concession Drive, Newbury N0L 1Z0","la":42.6833,"lo":-81.78909,"unk":1},{"id":"chatham-kent-health-alliance-wallaceburg","n":"Chatham-Kent Health Alliance - Wallaceburg Site","t":"Wallaceburg","a":"25 Margaret Avenue, Wallaceburg N8A 2A7","la":42.59858,"lo":-82.36689,"unk":1},{"id":"north-shore-health-network-thessalon-sit","n":"North Shore Health Network - Thessalon Site","t":"Thessalon","a":"135 Dawson Street, Thessalon P0R 1L0","la":46.26293,"lo":-83.56243,"unk":1},{"id":"ab-ach","n":"Alberta Children's Hospital","t":"Calgary","a":"2888 Shaganappi Trail NW, Calgary T3B 6A8","la":51.074674,"lo":-114.146892,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1010904&locale=en","kids":1},{"id":"ab-fmc","n":"Foothills Medical Centre","t":"Calgary","a":"1403 29 Street NW, Calgary T2N 2T9","la":51.064479,"lo":-114.132786,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001105&locale=en"},{"id":"ab-plc","n":"Peter Lougheed Centre","t":"Calgary","a":"3500 26 Avenue NE, Calgary T1Y 6J4","la":51.078797,"lo":-113.984548,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=2&locale=en"},{"id":"ab-rgh","n":"Rockyview General Hospital","t":"Calgary","a":"7007 14 Street SW, Calgary T2V 1P9","la":50.98923,"lo":-114.095134,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=3&locale=en"},{"id":"ab-shck","n":"South Health Campus (children's emergency)","t":"Calgary","a":"4448 Front Street SE, Calgary T3M 1M4","la":50.881394,"lo":-113.952414,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1050651&locale=en","kids":1},{"id":"ab-shc","n":"South Health Campus (adult emergency)","t":"Calgary","a":"4448 Front Street SE, Calgary T3M 1M4","la":50.881394,"lo":-113.952414,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1050651&locale=en"},{"id":"ab-dgh","n":"Devon General Hospital","t":"Devon","a":"101 Erie Street S, Devon T9G 1A6","la":53.351493,"lo":-113.730785,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1005752&locale=en"},{"id":"ab-fsch","n":"Fort Saskatchewan Community Hospital","t":"Fort Saskatchewan","a":"9401 86 Avenue, Fort Saskatchewan T8L 0C6","la":53.693182,"lo":-113.21334,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=8274&locale=en"},{"id":"ab-gn","n":"Grey Nuns Community Hospital","t":"Edmonton","a":"1100 Youville Drive NW, Edmonton T6L 5X8","la":53.462649,"lo":-113.432437,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=3880&locale=en"},{"id":"ab-leduc","n":"Leduc Community Hospital","t":"Leduc","a":"4210 48 Street, Leduc T9E 5Z3","la":53.254987,"lo":-113.544877,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=7825&locale=en"},{"id":"ab-misc","n":"Misericordia Community Hospital","t":"Edmonton","a":"16940 87 Avenue NW, Edmonton T5R 4H5","la":53.519634,"lo":-113.613448,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=7820&locale=en"},{"id":"ab-nechc","n":"Northeast Community Health Centre","t":"Edmonton","a":"14007 50 Street, Edmonton T5A 5E4","la":53.604519,"lo":-113.418458,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=3904&locale=en"},{"id":"ab-rah","n":"Royal Alexandra Hospital","t":"Edmonton","a":"10240 Kingsway Avenue NW, Edmonton T5H 3V9","la":53.556151,"lo":-113.496108,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=6598&locale=en"},{"id":"ab-stollery","n":"Stollery Children's Hospital","t":"Edmonton","a":"8440 112 Street, Edmonton T6G 2B7","la":53.520765,"lo":-113.52101,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1024457&locale=en","kids":1},{"id":"ab-strath","n":"Strathcona Community Hospital","t":"Sherwood Park","a":"9000 Emerald Drive, Sherwood Park T8H 0J3","la":53.568056,"lo":-113.276389,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1056001&locale=en"},{"id":"ab-sturgeon","n":"Sturgeon Community Hospital","t":"St. Albert","a":"201 Boudreau Road, St. Albert T8N 6C4","la":53.654158,"lo":-113.627852,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1000932&locale=en"},{"id":"ab-uah","n":"University of Alberta Hospital","t":"Edmonton","a":"8440 112 Street NW, Edmonton T6G 2B7","la":53.520765,"lo":-113.52101,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=6600&locale=en"},{"id":"ab-westview","n":"WestView Health Centre","t":"Stony Plain","a":"4405 South Park Drive, Stony Plain T7Z 2M7","la":53.537101,"lo":-113.978804,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=8828&locale=en"},{"id":"ab-rdrh","n":"Red Deer Regional Hospital","t":"Red Deer","a":"3942 50A Avenue, Red Deer T4N 4E7","la":52.26046,"lo":-113.8173,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1000342&locale=en"},{"id":"ab-innis","n":"Innisfail Health Centre","t":"Innisfail","a":"5023 42 Street, Innisfail T4G 1A9","la":52.019078,"lo":-113.951424,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1000315&locale=en","none":1},{"id":"ab-lacombe","n":"Lacombe Hospital and Care Centre","t":"Lacombe","a":"5430 47 Avenue, Lacombe T4L 1G8","la":52.460883,"lo":-113.740762,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1022053&locale=en","none":1},{"id":"ab-chinook","n":"Chinook Regional Hospital","t":"Lethbridge","a":"960 19 Street S, Lethbridge T1J 1W5","la":49.68535,"lo":-112.81519,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=3312&locale=en"},{"id":"ab-mhrh","n":"Medicine Hat Regional Hospital","t":"Medicine Hat","a":"666 5 Street SW, Medicine Hat T1A 4H6","la":50.03431,"lo":-110.70329,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1000474&locale=en"},{"id":"ab-gprh","n":"Grande Prairie Regional Hospital","t":"Grande Prairie","a":"11205 110 Street, Grande Prairie T8V 4B1","la":55.18115,"lo":-118.82464,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1071132&locale=en"},{"id":"ab-nlrhc","n":"Northern Lights Regional Health Centre","t":"Fort McMurray","a":"7 Hospital Street, Fort McMurray T9H 1P2","la":56.716573,"lo":-111.361616,"p":"Alberta","u":"https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1000249&locale=en"}];
+const LL=Object.fromEntries(H.map(h=>[h.id,[h.la,h.lo]]));
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const hu=r=>r.u||("https://www.google.com/search?q="+encodeURIComponent(r.n+" "+r.t+" emergency wait times"));
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=m=>m==null?'—':m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+const st={snap:null,mode:'none',home:null};
+try{const p=JSON.parse(localStorage.getItem('erprefs2')||'{}');for(const k of ['radius','sort'])if(p[k]&&$('#'+k).querySelector(`option[value="${p[k]}"]`))$('#'+k).value=p[k];$('#ret').checked=!!p.ret}catch(e){}
+const save=()=>{try{localStorage.setItem('erprefs2',JSON.stringify({radius:$('#radius').value,sort:$('#sort').value,ret:$('#ret').checked}))}catch(e){}};
+
+function drive(h){return st.home?(st.home.drive[h.id]??null):null}
+function kmOf(h){return st.home?(st.home.km[h.id]??null):null}
+function setHome(v){if(!v||!v.drive||v.lat==null)return;st.home=v;if(document.activeElement!==$('#addr'))$('#addr').value=v.label;st.maps={};render()}
+function origin(){return st.home?[st.home.lat,st.home.lon,st.home.label]:null}
+st.maps={};st.open=null;
+function fillPanel(h){
+  const el=$('#panel');if(!el)return;const o=origin();
+  const g='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(h.n+', '+h.a+', '+(h.p||'Ontario')); // origin left out: Google uses the device's current location
+  const key=o?o[0]+','+o[1]+'>'+h.id:'';
+  el.innerHTML=`<div class="map" id="map">${st.maps[key]||''}</div><div class="pmeta"><span id="rinfo">${st.maps[key+'i']||''}</span><b>${esc(h.n)}</b><span style="color:var(--mute)">${esc(h.a)}</span><a href="${esc(g)}">Directions with live traffic (Google Maps)</a><a href="${esc(hu(h))}">${h.u?"Hospital's wait page":"Find its wait page"}</a></div>`;
+  if(st.maps[key])return;
+  if(!o){$('#map').innerHTML='<p style="padding:16px">Set your location first.</p>';return}
+  if(!st.http||!st.started){$('#map').innerHTML='<p style="padding:16px">'+(st.http?'Press “Start live updates” to draw the route map.':'The route map draws in the desktop app. The Google Maps link works everywhere.')+'</p>';return}
+  $('#map').innerHTML='<p style="padding:16px">Drawing route…</p>';
+  drawRoute(o,LL[h.id],key).catch(e=>{const m=$('#map');if(m&&st.open===h.id)m.innerHTML='<p style="padding:16px">Map failed: '+esc(e.message||e)+'</p>'});
+}
+async function drawRoute(o,d,key){
+  const r=JSON.parse(await st.http.get(`https://router.project-osrm.org/route/v1/driving/${o[1]},${o[0]};${d[1]},${d[0]}?overview=full&geometries=geojson`,{}));
+  if(r.code!=='Ok')throw new Error('routing '+r.code);
+  const rt=r.routes[0],c=rt.geometry.coordinates,el=$('#map');if(!el)return;
+  const W=el.clientWidth||600,Ht=340,P=(lat,lon,z)=>{const n=256*2**z,s=Math.sin(lat*Math.PI/180);return [(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+  const lons=c.map(p=>p[0]),lats=c.map(p=>p[1]),mn=[Math.min(...lats),Math.min(...lons)],mx=[Math.max(...lats),Math.max(...lons)];
+  let z=15;while(z>3){const a=P(mx[0],mn[1],z),b=P(mn[0],mx[1],z);if(b[0]-a[0]<W-60&&b[1]-a[1]<Ht-60)break;z--}
+  const a=P(mx[0],mn[1],z),b=P(mn[0],mx[1],z),x0=(a[0]+b[0])/2-W/2,y0=(a[1]+b[1])/2-Ht/2;
+  const tiles=[];for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+Ht)/256);ty++)tiles.push([tx,ty]);
+  const imgs=[];for(let i=0;i<tiles.length;i+=6)imgs.push(...await Promise.all(tiles.slice(i,i+6).map(async([tx,ty])=>{const u=await st.tile(z,tx,ty).catch(()=>null);return u?`<img alt="" src="${u}" style="left:${(tx*256-x0).toFixed(0)}px;top:${(ty*256-y0).toFixed(0)}px">`:''})));
+  const pts=c.map(p=>{const q=P(p[1],p[0],z);return (q[0]-x0).toFixed(1)+','+(q[1]-y0).toFixed(1)}).join(' ');
+  const e1=P(o[0],o[1],z),e2=P(d[0],d[1],z);
+  const html=imgs.join('')+`<svg viewBox="0 0 ${W} ${Ht}" aria-label="Route map"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#2e6f8e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e1[0]-x0}" cy="${e1[1]-y0}" r="8" fill="#2e6f8e" stroke="#fff" stroke-width="3"/><circle cx="${e2[0]-x0}" cy="${e2[1]-y0}" r="9" fill="#e3120b" stroke="#fff" stroke-width="3"/></svg><span class="attr">© OpenStreetMap contributors · route OSRM</span>`;
+  const info=`<b>${(Math.round(rt.distance/100)/10).toFixed(1)} km · ${fmt(Math.round(rt.duration/60))}</b> by road, no traffic`;
+  st.maps[key]=html;st.maps[key+'i']=info;const m=$('#map');if(m){m.innerHTML=html;$('#rinfo').innerHTML=info}
+}
+$('#board').addEventListener('click',e=>{const r=e.target.closest('li.row');if(!r||!r.dataset.id||e.target.closest('a'))return;st.open=st.open===r.dataset.id?null:r.dataset.id;render()});
+$('#board').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li.row')){e.preventDefault();e.target.click()}});
+function render(){
+  const live=(st.snap&&st.snap.h)||{}, errs=(st.snap&&st.snap.errs)||{}, R=+$('#radius').value, sort=$('#sort').value, ret=$('#ret').checked;
+  $('#lgBack').hidden=!ret;
+  const rows=H.map(h=>{const L=live[h.id]||null, dr=drive(h), w=L&&L.wait!=null?L.wait:null, back=ret&&dr!=null?dr:0;
+    return {...h,L,dr,w,back,seen:w==null?null:(dr??0)+w,total:w==null?null:(dr??0)+w+back,err:errs[h.id]}}).filter(r=>st.home?(r.dr!=null&&r.dr<=R):!!r.L);
+  const key=r=>sort==='total'?r.total:r.seen;
+  const withW=rows.filter(r=>r.w!=null).sort((a,b)=>(a.dr==null)-(b.dr==null)||key(a)-key(b)), noW=rows.filter(r=>r.w==null).sort((a,b)=>(a.dr??999)-(b.dr??999));
+  const max=Math.max(60,...withW.map(r=>(r.dr||0)+Math.max(r.w,(r.L&&r.L.hi)||0)+r.back),...noW.map(r=>(r.dr||0)+r.back));
+  const best=withW.find(r=>r.dr!=null);
+  const tail=r=>r.back?` + ${fmt(r.back)} home`:'';
+  if(best){const n=withW.filter(r=>r.dr!=null)[1];
+    $('#title').textContent=(sort==='total'?(ret?'Shortest round trip: ':'Shortest travel + wait: '):'Seen soonest: ')+best.t+' · about '+fmt(key(best));
+    $('#lede').textContent=`${fmt(best.dr)} drive + ${best.L.label} wait${sort==='total'?tail(best):''}`;}
+  else if(!st.snap){$('#title').textContent='No live wait data in this view yet';}
+  else if(!st.home){$('#title').textContent='Shortest posted waits right now';$('#lede').textContent='Set your location to add drive times and rank by when you would be seen.';}
+  const lnk=r=>` · <a class="live" href="${esc(hu(r))}" target="_blank" rel="noopener">${!r.u?'Find its wait page':(r.none?'Hospital site':'Live wait page')} ↗</a>`;
+  const sh=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+  const hr=(100*60/max).toFixed(3)+'%';
+  const bar=r=>{const p=x=>(100*x/max).toFixed(2)+'%';const hi=r.L&&r.L.hi&&r.L.hi>r.w?r.L.hi-r.w:0;
+    const lab=(m,t)=>m/max>=0.075?esc(t):'';
+    return `<div class="bar" style="--hr:${hr}" role="img" aria-label="${r.dr!=null?esc(fmt(r.dr))+' drive':'no drive time'}, ${esc(r.L?'wait '+r.L.label:'no posted wait')}"><span class="seg drv" style="width:${p(r.dr||0)}">${lab(r.dr||0,sh(r.dr||0))}</span>${r.w!=null?`<span class="seg wt" style="width:${p(r.w)}">${lab(r.w,sh(r.w))}</span>`:''}${hi?`<span class="seg rng" style="width:${p(hi)}">${lab(hi,'to '+sh(r.L.hi))}</span>`:''}${r.back?`<span class="seg back" style="width:${p(r.back)}">${lab(r.back,sh(r.back))}</span>`:''}</div>`};
+  const ticks=[];for(let h=1;h*60<=max;h++)ticks.push(`<span style="left:${(100*h*60/max).toFixed(2)}%">${h} h</span>`);
+  const axis=`<li class="row axisrow" aria-hidden="true"><div></div><div class="axis">${ticks.join('')}</div><div></div></li>`;
+  $('#board').innerHTML=(withW.length||noW.length?axis:'')+withW.map((r,i)=>`<li class="row${i===0?' best':''}" id="h-${r.id}" data-id="${r.id}" tabindex="0" aria-expanded="${st.open===r.id}"><div class="nm">${esc(r.n)}<small>${esc(r.t)}${kmOf(r)!=null?' · '+kmOf(r)+' km':''} · posted ${esc(r.L.label)}${lnk(r)}</small></div>${bar(r)}<div class="tot">${r.dr!=null?esc(fmt(key(r)))+`<small>${sort==='total'?(ret?'round trip':'travel + wait'):'until seen'+(ret?' · '+esc(fmt(r.total))+' round trip':'')}</small><small>${esc(sh(r.dr))} drive + ${esc(sh(r.w))} wait${r.back?' + '+esc(sh(r.back))+' home':''}</small>`:esc(fmt(r.w))+`<small>wait; ${st.home?'no drive time':'set location'}</small>`}</div></li>`).join('')
+   +noW.map(r=>`<li class="row nolive" id="h-${r.id}" data-id="${r.id}" tabindex="0" aria-expanded="${st.open===r.id}"><div class="nm">${esc(r.n)}<small>${esc(r.t)}${r.dr!=null?' · '+esc(fmt(r.dr))+' drive':''}${kmOf(r)!=null?' · '+kmOf(r)+' km':''}${lnk(r)}</small></div>${bar(r)}<div class="tot">—<small>${r.none?'no live clock':r.unk?'not yet checked':'feed unavailable'}</small></div>${!r.none&&r.err?`<div class="tip">Feed error: ${esc(r.err)}</div>`:''}</li>`).join('')
+   ||'<li class="empty">No hospitals in this list inside this radius. Coverage so far: Ontario and Alberta. Try a larger radius.</li>';
+  if(st.home&&((st.home.maxMin||0)<R||st.home.rv!==RV))$('#board').insertAdjacentHTML('afterbegin','<li class="empty">Calculating drive times for this radius…</li>');
+  const orow=st.open&&document.getElementById('h-'+st.open);
+  if(orow){orow.insertAdjacentHTML('afterend','<li class="panel" id="panel"></li>');fillPanel(H.find(h=>h.id===st.open))}
+  $('#tbl tbody').innerHTML=rows.slice().sort((a,b)=>(a.dr??999)-(b.dr??999)).map(r=>{const L=r.L||{};return `<tr><td><b>${esc(r.n)}</b><br><span style="color:var(--mute)">${esc(r.a)}</span></td><td class="n">${esc(fmt(r.dr))}${kmOf(r)!=null?'<br>'+esc(kmOf(r))+' km':''}</td><td>${esc(L.label||(r.none?'No live clock':r.unk?'Not yet checked':'—'))}</td><td class="n">${esc(L.waiting??'—')}</td><td class="n">${esc(L.inED??'—')}</td><td class="n">${esc(L.ipBed??'—')}</td><td>${r.beds?`<a href="${esc(r.bs)}">${esc(r.beds)}</a>`:'—'}</td><td>${esc(L.updatedText||'—')}</td><td><a href="${esc(hu(r))}">${r.u?'Hospital page':'Find its wait page'}</a></td></tr>`}).join('');
+}
+function status(){
+  const el=$('#status'), s=st.snap;
+  if(!s){el.innerHTML=`<span class="dot"></span><span>${'Loading the latest waits…'}</span>`;return}
+  const age=Math.round((Date.now()-s.at)/60000), n=Object.keys(s.h||{}).length;
+  const cls=st.mode==='app'&&age<10?'live':age<30?'live':'stale';
+  el.innerHTML=`<span class="dot ${cls}"></span><span>Collected from the hospitals' own pages · ${n} feeds${st.saveErr?' · could not save your copy ('+esc(st.saveErr)+')':''}</span>`;el.classList.toggle('ok',!st.saveErr&&cls!=='stale');
+  const ua=$('#updAge');if(ua){ua.textContent='Updated '+(age<1?'just now':age+' min ago');ua.title=new Date(s.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · checks every 15 min, one hospital at a time'}
+}
+new MutationObserver(()=>{const e=$('#status');if(!/^(Collected from)/.test(e.textContent))e.classList.remove('ok')}).observe($('#status'),{childList:true,characterData:true,subtree:true});
+['radius','sort','ret'].forEach(k=>$('#'+k).addEventListener('change',()=>{save();render()}));
+try{const h=JSON.parse(localStorage.getItem('erhome')||'null');if(h)setHome(h)}catch(e){}
+$('#addr').disabled=true;$('#addr').placeholder='Location search works in the desktop app';$('#addrSave').disabled=true;
+render();status();setInterval(status,30000);
+const ACK='erack1';let ackDone=false;const gate=$('#gate');
+try{ackDone=localStorage.getItem(ACK)==='1'}catch(e){}
+gate.hidden=ackDone;if(!ackDone)setTimeout(()=>$('#gateOk').focus(),0);
+window.__ackSave=null;
+$('#gateOk').onclick=()=>{ackDone=true;gate.hidden=true;try{localStorage.setItem(ACK,'1')}catch(e){}if(window.__ackSave)window.__ackSave()};
+
+(async()=>{
+  st.started=1;st.mode='web';
+  $('#addr').disabled=false;$('#addrSave').disabled=false;$('#addr').placeholder='Your town (or a street address)';
+  const http={get:async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}};
+  st.http=http;
+  st.tile=(z,x,y)=>{const n=2**z;if(y<0||y>=n)return Promise.resolve(null);x=((x%n)+n)%n;return Promise.resolve('https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png')};
+  const homeRef=null;
+  let busy=false;
+  const tick=async()=>{if(busy)return;busy=true;try{
+    const r=await fetch('waits.json',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();if(!d||!d.h)throw new Error('unexpected file');st.snap=d;render();status();
+  }catch(e){$('#status').classList.remove('ok');$('#status').lastChild.textContent='Could not load the latest waits: '+(e.message||e)}finally{busy=false}};
+    let sugg=[],sel=-1,seq=0,tmr;
+    const lab=p=>{const a=[[p.housenumber,p.street||p.name].filter(Boolean).join(' '),p.city||p.town||p.district||p.locality||p.county,p.state].filter(Boolean);return [...new Set(a)].join(', ')};
+    const showS=()=>{const u=$('#sugg');u.hidden=!sugg.length;$('#addr').setAttribute('aria-expanded',sugg.length?'true':'false');
+      u.innerHTML=sugg.map((f,k)=>`<li role="option" data-k="${k}" aria-selected="${k===sel}">${esc(f.label)}<small>${esc(f.sub)}</small></li>`).join('')};
+    const PC=/\b([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\b/;
+    const msg=t=>{sugg=[];sel=-1;const u=$('#sugg');u.hidden=false;u.innerHTML='<li style="cursor:default;color:var(--mute)">'+esc(t)+'</li>'};
+    const STREET=/\d|\S\s+(street|st|avenue|ave|road|rd|drive|dr|crescent|cres|boulevard|blvd|lane|ln|line|court|ct|way|highway|hwy|trail|trl|concession|circle|cir|place|pl|terrace|parkway|pkwy)\b\.?/i;
+    const townOnly=t=>!STREET.test(t);
+    const photon=async t=>{const tw=townOnly(t);const j=JSON.parse(await http.get('https://photon.komoot.io/api/?q='+encodeURIComponent(t)+'&limit='+(tw?10:6)+(tw?'&osm_tag=place':'')+'&bbox=-141.1,41.6,-52.5,83.2',{}));
+      return (j.features||[]).filter(f=>f.properties.countrycode==='CA'&&(!tw||['city','town','village','hamlet','suburb','neighbourhood','municipality'].includes(f.properties.osm_value))).map(f=>({label:lab(f.properties),sub:(f.properties.type==='house'?(f.properties.housenumber?'Exact address':'Building'):{street:'Street (routes to its middle)',city:'Town only: drives from the town centre, no street saved',town:'Town only: drives from the town centre, no street saved',village:'Village only: drives from the village centre, no street saved',district:'Town or area (routes to its centre)',locality:'Area (routes to its centre)'}[f.properties.type]||'Place')+(f.properties.postcode?' · '+f.properties.postcode:''),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}))};
+    const gca=async t=>{const j=JSON.parse(await http.get('https://geocoder.ca/?locate='+encodeURIComponent(t)+'&json=1',{}));
+      if(!j.latt||j.error)return [];const d=j.standard||{},pc=(j.postal||'').replace(/^(...)(...)$/,'$1 $2');
+      const label=[[d.stnumber,d.staddress].filter(x=>x&&String(x).trim()).join(' '),d.city,'ON'].filter(x=>x&&String(x).trim()).join(', ')||pc;
+      return [{label,sub:'Exact Canadian address match (geocoder.ca)'+(pc?' · '+pc:''),lat:+j.latt,lon:+j.longt}]};
+    const lookup=async raw=>{const my=++seq;
+      const clean=raw.replace(PC,'').replace(/,?\s*\b(ON|Ont\.?|Ontario|Canada)\b\.?/gi,'').replace(/[,\s]+$/,'').trim();
+      const full=PC.test(raw)||/^\d+\s+\S+\s+\S+/.test(clean);
+      try{const [g,p]=await Promise.all([full?gca(raw).catch(()=>[]):[],photon(clean||raw).catch(()=>[])]);
+        let ph=p;if(!ph.length&&/^\d+\s/.test(clean))ph=await photon(clean.replace(/^\d+\s+/,'')).catch(()=>[]);
+        if(my!==seq)return;const seen=new Set();sugg=[...g,...ph].filter(f=>{const k=f.label+'|'+f.sub;if(seen.has(k))return false;seen.add(k);return true}).slice(0,7);sel=sugg.length?0:-1;
+        if(sugg.length)showS();else msg(full?'No match. Check the spelling, or try just the street and town.':'No match yet. Keep typing an address, a street and town, or a town.');
+      }catch(e){if(my===seq)msg('Address search failed: '+(e.message||e))}};
+    $('#addr').addEventListener('input',()=>{clearTimeout(tmr);const t=$('#addr').value.trim();if(t.length<3){sugg=[];showS();return}tmr=setTimeout(()=>lookup(t),PC.test(t)||/^\d+\s+\S+\s+\S+/.test(t)?450:250)});
+    const table=async(f,R)=>{
+      // straight line can never beat the road, so 120 km/h bounds which hospitals could be inside R minutes
+      const c=H.filter(h=>hav(f.lat,f.lon,h.la,h.lo)<=R/60*120);
+      const v={label:f.label,lat:f.lat,lon:f.lon,drive:{},km:{},at:Date.now(),rv:RV,maxMin:R};
+      for(let i=0;i<c.length;i+=90){const ch=c.slice(i,i+90);
+        const pts=[[f.lon,f.lat],...ch.map(h=>[h.lo,h.la])].map(p=>p.join(',')).join(';');
+        const r=JSON.parse(await http.get('https://router.project-osrm.org/table/v1/driving/'+pts+'?sources=0&annotations=duration,distance',{}));
+        if(r.code!=='Ok')throw new Error('Routing failed: '+r.code+(r.message?' ('+r.message+')':''));
+        ch.forEach((h,k)=>{const d=r.durations[0][k+1],km=r.distances[0][k+1];if(d!=null)v.drive[h.id]=Math.round(d/60);if(km!=null)v.km[h.id]=Math.round(km/100)/10});
+        if(i+90<c.length)await new Promise(z=>setTimeout(z,2000))}
+      if(!Object.keys(v.drive).length)throw new Error('No road route found from that address');
+      return v};
+    const keepHome=v=>{setHome(v);try{localStorage.setItem('erhome',JSON.stringify(v))}catch(e){}if(homeRef)return homeRef.set(v).catch(()=>{})};
+    const saveHome=async f=>{const btn=$('#addrSave');if(!f){if(!sugg.length)await lookup($('#addr').value.trim());f=sugg[Math.max(sel,0)]}
+      if(!f){$('#status').lastChild.textContent='No match. Keep typing and pick a suggestion.';return}
+      sugg=[];showS();$('#addr').value=f.label;btn.disabled=true;btn.textContent='Routing…';
+      try{const v=await table(f,+$('#radius').value);
+        await keepHome(v);
+        $('#status').lastChild.textContent=`Location set: ${f.label}. Road distances to ${Object.keys(v.km).length} hospitals.`;
+        tick();
+      }catch(e){$('#status').lastChild.textContent=e.message||String(e)}finally{btn.disabled=false;btn.textContent='Set'}};
+    const reroute=async()=>{const R=+$('#radius').value;if(!st.home||!st.started)return;if((st.home.maxMin||0)>=R&&st.home.rv===RV)return;
+      try{await keepHome(await table({label:st.home.label,lat:st.home.lat,lon:st.home.lon},R))}catch(e){$('#status').lastChild.textContent=e.message||String(e)}};
+    $('#radius').addEventListener('change',async()=>{await reroute();tick()});
+    $('#addrSave').onclick=()=>saveHome();
+    $('#sugg').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();saveHome(sugg[+li.dataset.k])}});
+    $('#addr').addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&sugg.length){e.preventDefault();sel=(sel+1)%sugg.length;showS()}else if(e.key==='ArrowUp'&&sugg.length){e.preventDefault();sel=(sel-1+sugg.length)%sugg.length;showS()}else if(e.key==='Enter'){e.preventDefault();saveHome(sugg[sel])}else if(e.key==='Escape'){sugg=[];showS()}});
+    $('#addr').addEventListener('blur',()=>setTimeout(()=>{sugg=[];showS()},150));
+
+  const locBtn=$('#locate');
+  if(!navigator.geolocation)locBtn.hidden=true;
+  locBtn.onclick=()=>{locBtn.disabled=true;$('#status').classList.remove('ok');$('#status').lastChild.textContent='Waiting for your browser to share your location…';
+    navigator.geolocation.getCurrentPosition(p=>{locBtn.disabled=false;
+      const r=x=>Math.round(x*100)/100;  // about 1 km: only this rounded point is used for routing and saved on this device
+      saveHome({label:'My current location (approx.)',lat:r(p.coords.latitude),lon:r(p.coords.longitude)})},
+    e=>{locBtn.disabled=false;$('#status').lastChild.textContent=e.code===1?'Location permission was declined. Type your town instead.':e.code===3?'Finding your location timed out. Type your town instead.':'Your browser could not find your location. Type your town instead.'},
+    {enableHighAccuracy:false,timeout:15000,maximumAge:300000})};
+  $('#refresh').hidden=false;$('#refresh').onclick=()=>{const b=$('#refresh');b.disabled=true;b.classList.add('spin');tick().finally(()=>{b.classList.remove('spin');setTimeout(()=>b.disabled=false,60000)})};
+  await reroute();tick();setInterval(tick,5*60000);
+})();
+}
+</script>
+</body>
+</html>

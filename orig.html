@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER Waits near Peterborough</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm; a newspaper graphics desk reporting where to go right now.
+   IDEA: the board on a dispatcher's wall: every ER, ranked by total time to a doctor.
+   PICTURE: ranked stacked bars, drive (slate) + wait (red), the winner on top.
+   COLOUR and TYPE: white, ink, red #e3120b, slate #2e6f8e; Source Serif 4 + Inter.
+   LAYOUT: finding as title, controls, the board, then the detail table and notes. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#5b6670,#9aa8b0);--rule:light-dark(#d9e1e5,#26343b);--panel:light-dark(#e3ecf0,#17242b);--red:light-dark(#e3120b,#ff5a4f);--redl:light-dark(#f5b3ae,#7a2a25);--slate:light-dark(#2e6f8e,#6fb2d2);--slatel:light-dark(#a9cddf,#2f5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:14px}
+h1{font:600 clamp(30px,4.4vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 24px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 12px}
+.lede{font-size:17px;max-width:70ch;margin:0}
+.status{font-size:13px;color:var(--mute);margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.live{background:#00a05a}.dot.stale{background:#ffb400}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;margin:18px 0 6px}
+.ctl label[hidden]{display:none}.ctl label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600;background:var(--panel)}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 4px}
+.sw{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px}
+.board{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 11em;gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row{cursor:pointer}.row:hover .nm{text-decoration:underline}.row[aria-expanded=true]{background:var(--panel)}
+.panel{list-style:none;padding:12px 0 18px;border-bottom:1px solid var(--rule)}
+.map{position:relative;height:340px;overflow:hidden;background:var(--panel)}.map img{position:absolute;width:256px;height:256px;max-width:none}
+.map svg{position:absolute;inset:0;width:100%;height:100%}.attr{position:absolute;right:0;bottom:0;font-size:11px;background:rgba(255,255,255,.85);color:#333;padding:1px 5px}
+.pmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px;align-items:center}
+.ac{position:relative}.sugg{position:absolute;z-index:5;left:0;right:0;top:100%;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--rule);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sugg li{padding:10px 12px;cursor:pointer;font-size:15px;color:var(--ink)}.sugg li[aria-selected=true],.sugg li:hover{background:var(--panel)}.sugg small{color:var(--mute);display:block;font-size:12px}
+.row.best{background:var(--panel);padding-inline:10px;margin-inline:-10px}
+.nm{font-weight:600;line-height:1.25}.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{position:relative;height:26px;display:flex;background:repeating-linear-gradient(to right,transparent 0 calc(var(--hr) - 1px),var(--rule) calc(var(--hr) - 1px) var(--hr))}
+.bar::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0 calc(var(--hr) - 1px),rgba(255,255,255,.45) calc(var(--hr) - 1px) var(--hr))}
+.seg{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;color:#fff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.back{background:var(--slatel);color:light-dark(#173c4e,#fff)}
+.ctl label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}.chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--slate)}
+.rng{color:light-dark(#7a1410,#fff)}
+.nm a.live{font-weight:600;white-space:nowrap}
+.axis{position:relative;height:18px;font-size:12px;color:var(--mute)}.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row.axisrow{cursor:default;padding:4px 0 0;border-bottom:0}.row.axisrow:hover .nm{text-decoration:none}
+.seg{height:100%;position:relative;z-index:0}.drv{background:var(--slate)}.wt{background:var(--red)}.rng{background:var(--redl)}
+.tot{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tot small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.tip{grid-column:2/4;font-size:13px;color:var(--mute);margin-top:-2px}
+.nolive .bar{opacity:.55}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--slate)}
+.notes{font-size:14px;color:var(--mute);max-width:80ch}.notes li{margin-bottom:6px}
+.empty{padding:18px;background:var(--panel)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 8.5em}.axisrow .nm a.live{font-weight:600;white-space:nowrap}
+.axis{grid-column:1/3;order:3}.row .bar{grid-column:1/3;order:3}.tip{grid-column:1/3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg{transition:width .4s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <span class="tab">ER wait board · Peterborough region</span>
+  <h1 id="title">Loading the region's emergency departments…</h1>
+  <p class="lede" id="lede">Each hospital's own published wait-time feed plus driving time from your location, ranked by how soon you would see a doctor.</p>
+  <div class="status" id="status"><span class="dot"></span><span>Connecting…</span></div>
+  <div class="ctl">
+    <label>Your location<span style="display:flex;gap:6px"><span class="ac"><input id="addr" placeholder="Address, a street and town, or a town" autocomplete="off" role="combobox" aria-controls="sugg" aria-expanded="false" style="width:min(24em,62vw)"><ul class="sugg" id="sugg" role="listbox" hidden></ul></span><button id="addrSave" type="button">Set</button></span></label>
+    <label>Driving radius<select id="radius"><option value="90">Within 1 h 30</option><option value="120">Within 2 h</option><option value="999">Show all</option></select></label>
+    <label>Order by<select id="sort"><option value="seen">Seen by a doctor soonest</option><option value="total">Total travel + wait</option></select></label>
+    <label class="chk"><input type="checkbox" id="ret"> Include drive home</label>
+    <button id="refresh" hidden>Refresh now</button>
+    <span id="install"></span>
+  </div>
+  <div class="legend"><span><i class="sw drv"></i>Drive (no traffic)</span><span><i class="sw wt"></i>Posted wait to see a doctor</span><span><i class="sw rng"></i>Upper end of posted range</span><span id="lgBack" hidden><i class="sw back"></i>Drive home</span></div>
+</header>
+<main class="band" style="padding-top:8px">
+  <ol class="board" id="board"></ol>
+  <section style="margin-top:36px" id="detail">
+    <h2>What each hospital is reporting</h2>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Hospital</th><th>Drive</th><th>Posted wait</th><th>Waiting</th><th>In ED</th><th>Waiting for a bed</th><th>Inpatient beds</th><th>Hospital's update</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section style="margin-top:32px">
+    <h2>Read this before you drive</h2>
+    <ul class="notes">
+      <li>Waits are each hospital's own estimate of the time from triage to first being seen, not your total stay. Patients are seen by urgency, so a posted wait does not apply to an emergency. In an emergency call 911.</li>
+      <li>The hospitals measure differently: Peterborough and Northumberland Hills post an average; Lakeridge posts the range observed over the past 2 hours; Markham Stouffville and Uxbridge post a prediction of when most patients are seen; Southlake posts an average in minutes; Ross Memorial posts a model estimate that it caps at "6+ hrs" and describes as the longest wait to expect.</li>
+      <li>Campbellford, Trenton, Belleville, Picton, Bancroft, Haliburton, Orillia and the Scarborough sites publish no live clock, so they are listed by drive time only.</li>
+      <li>Drive times come from OpenStreetMap routing (OSRM) with no traffic or weather; winter roads will be slower.</li>
+      <li>"Waiting for a bed" is admitted patients still in the ED, published live by Peterborough and Northumberland Hills only. Inpatient bed totals are the hospitals' published figures and change slowly; the year or source is in the link.</li>
+    </ul>
+  </section>
+</main>
+<script>
+/* ER wait collector: pulls each hospital's own public wait-time feed.
+   http = {get(url, headers) -> Promise<string>, post(url, headers, body) -> Promise<string>} */
+window.ERCOL = (() => {
+  const CL = {
+    dd23: 'https://wabi-canada-central-b-primary-api.analysis.windows.net',
+    ea73: 'https://wabi-canada-central-c-primary-api.analysis.windows.net',
+    '52fb': 'https://wabi-canada-central-b-primary-api.analysis.windows.net',
+    '6578': 'https://wabi-canada-central-b-primary-api.analysis.windows.net'
+  };
+  const TEN = {
+    dd23: 'dd23214d-6242-41af-b90e-9f02957ebdb8', ea73: 'ea73f753-6976-419e-952a-d3fd7aae0ba4',
+    '52fb': '52fb5057-5b8b-4ae8-9cf7-826e13cc6a0a', '6578': '6578066a-ea1c-4250-a975-aa07b2d1e82f'
+  };
+
+  const mins = s => {
+    if (s == null) return null;
+    if (typeof s === 'number') return s;
+    const t = String(s).toLowerCase();
+    const h = t.match(/(\d+)\s*h/), m = t.match(/(\d+)\s*m(?!o)/);
+    if (!h && !m) return null;
+    return (h ? +h[1] * 60 : 0) + (m ? +m[1] : 0);
+  };
+
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const p2 = n => String(n).padStart(2, '0');
+  // Power BI datetimes arrive as local wall-clock time encoded as UTC
+  const wall = ms => { if (typeof ms !== 'number') return null; const d = new Date(ms); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); };
+  const local = ms => { const d = new Date(ms); return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+
+  function decode(j) {
+    const ds = j && j.results && j.results[0].result.data.dsr.DS[0];
+    if (!ds) throw new Error('no data');
+    const dicts = ds.ValueDicts || {};
+    let S = null, prev = [];
+    return (ds.PH[0].DM0 || []).map(row => {
+      if (row.S) S = row.S;
+      const R = row.R || 0, N = row['Ø'] || 0;
+      const C = row.C || S.map(s => row[s.N]).filter(v => v !== undefined);
+      let ci = 0;
+      const v = S.map((s, i) => {
+        if (R >> i & 1) return prev[i];
+        if (N >> i & 1) return null;
+        let x = C[ci++];
+        if (s.DN && typeof x === 'number') x = dicts[s.DN][x];
+        return x;
+      });
+      prev = v;
+      return v;
+    });
+  }
+
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  let last = 0;
+  const pace = async () => { const gap = 3000 + Math.random() * 2000, w = last + gap - Date.now(); if (w > 0) await nap(w); last = Date.now(); };
+  const paced = http => ({ get: async (u, h) => { await pace(); return http.get(u, h); }, post: async (u, h, b) => { await pace(); return http.post(u, h, b); } });
+
+  async function pbi(http, t, key, model, entity, items) {
+    const sel = items.map(([k, p]) => {
+      const src = { Expression: { SourceRef: { Source: 'e' } }, Property: p };
+      if (k === 'C') return { Column: src, Name: p };
+      if (k === 'M') return { Measure: src, Name: p };
+      return { Aggregation: { Expression: { Column: src }, Function: 0 }, Name: 'Sum(' + p + ')' };
+    });
+    const body = JSON.stringify({
+      version: '1.0.0', modelId: model,
+      queries: [{ Query: { Commands: [{ SemanticQueryDataShapeCommand: {
+        Query: { Version: 2, From: [{ Name: 'e', Entity: entity, Type: 0 }], Select: sel },
+        Binding: { Primary: { Groupings: [{ Projections: sel.map((_, i) => i) }] },
+          DataReduction: { DataVolume: 3, Primary: { Window: { Count: 500 } } }, Version: 1 }
+      } }] } }]
+    });
+    const hdr = { 'X-PowerBI-ResourceKey': key, 'Content-Type': 'application/json' };
+    const go = async () => decode(JSON.parse(await http.post(CL[t] + '/public/reports/querydata?synchronous=true', hdr, body)));
+    // one gentle retry after a pause; a feed still failing waits for the next cycle
+    try { return await go(); } catch (e) { await nap(10000); try { return await go(); } catch (e2) { if (!/HTTP 4\d\d|no data/.test(String(e2 && e2.message))) throw e2; } }
+    {
+      // cluster moved: ask Power BI's public router, then retry once
+      const r = JSON.parse(await http.get('https://api.powerbi.com/public/routing/cluster/' + TEN[t], {}));
+      CL[t] = String(r.FixedClusterUri).replace(/\/$/, '').replace('-redirect.', '-api.');
+      return await go();
+    }
+  }
+
+  const MT = [['M', 'Combined TAT Display'], ['M', 'Patients Waiting for PIA'], ['M', 'Patients Waiting for IP Bed'], ['M', 'Patients Currently in ED'], ['M', 'Refresh Time']];
+  const mt = (key, model) => async http => {
+    const [r] = await pbi(http, 'dd23', key, model, 'Measures Table', MT);
+    return { wait: mins(r[0]), label: r[0], waiting: r[1], ipBed: r[2], inED: r[3], updatedText: wall(r[4]) };
+  };
+  const ovh = (key, model, ent) => async http => {
+    const [r] = await pbi(http, '52fb', key, model, ent, [['M', 'Formatted PIA Prediction'], ['M', 'Last Refreshed'], ['S', 'PatientsWaitingCount']]);
+    return { wait: mins(r[0]), label: r[0], waiting: r[2], updatedText: String(r[1] || '').replace(/^Last refreshed:\s*/i, '') };
+  };
+
+  const SOURCES = [
+    { ids: ['prhc'], run: async h => ({ prhc: await mt('bde3ea7c-e948-45e5-a6f0-58acd903376f', 5476081)(h) }) },
+    { ids: ['nhh'], run: async h => ({ nhh: await mt('fa735ecf-ec4b-468e-b658-7619ff87ed39', 5476086)(h) }) },
+    { ids: ['uxb'], run: async h => ({ uxb: await ovh('3150cd19-7a8a-4e93-a71d-10f734a2e414', 4429714, 'PublicAccess_MLPredictions_PIA_UXB')(h) }) },
+    { ids: ['msh'], run: async h => ({ msh: await ovh('485b93c6-6cba-45a1-964f-c1d0a1770c8e', 4429603, 'PublicAccess_MLPredictions_PIA_MSH')(h) }) },
+    { ids: ['sl'], run: async h => {
+      const [[w, tot, tbs, tr, los]] = await pbi(h, '6578', '26f6551d-2364-4585-8a5f-ad33a0c90d8f', 3722107, 'PBI RP_EDWaittimeClock_Avg30Days',
+        [['S', 'CurWaitMinutes'], ['S', 'CurTotalPatients'], ['S', 'CurTobeSeen'], ['S', 'CurBeingTreated'], ['S', 'CurLOSNonAdmitHours']]);
+      let up = null;
+      try { up = (await pbi(h, '6578', '26f6551d-2364-4585-8a5f-ad33a0c90d8f', 3722107, 'PBI RP_EDWaittimeClock_Avg30Days', [['C', 'LoadDateTime']]))[0][0]; } catch (e) {}
+      return { sl: { wait: w, label: w + ' min', waiting: tbs, inED: tot, treated: tr, losHours: los, updatedText: wall(up) } };
+    } },
+    { ids: ['lho', 'lhb', 'lhpp', 'lhap'], run: async h => {
+      const rows = await pbi(h, 'ea73', 'b063407e-4c2e-48b6-b9fa-b9fd16f62d3c', 490536, 'EpicEmailImport',
+        [['C', 'Site'], ['M', 'AvgWait'], ['M', 'PercentileWait'], ['M', 'WaitingRoom'], ['M', 'TotalPts'], ['M', 'DataDate'], ['M', 'CombinedTotalWait']]);
+      const map = { LHO: 'lho', LHB: 'lhb', LHPP: 'lhpp', LHAP: 'lhap' }, out = {};
+      for (const [site, avg, pct, wr, tot, dd, comb] of rows) {
+        const id = map[site]; if (!id) continue;
+        // the clock shows CombinedTotalWait ("X to Y"); use it, falling back to the raw measures
+        const parts = String(comb || '').split(/\bto\b/i);
+        const lo = mins(parts[0]) ?? mins(avg), hi = (parts[1] ? mins(parts[1]) : null) ?? mins(pct);
+        out[id] = { wait: lo, lo, hi, hiPlus: /more/i.test(comb || ''), label: String(comb || '').replace(/\s+/g, ' '), waiting: wr, inED: tot, updatedText: dd };
+      }
+      return out;
+    } },
+    { ids: ['rmh'], run: async h => {
+      const j = JSON.parse(await h.get('https://rmh-predict.oculys.com/api/WaitTimes/?clientId=RMH&siteId=RMH', {}));
+      const s = j.sites[0];
+      if (s.isDown) throw new Error(s.downtimeMessage || 'clock offline');
+      const est = s.estimatedWaitTime, cap = s.maxRoundHours || 6;
+      return { rmh: { wait: Math.round(est * 60), label: est >= cap ? cap + '+ hrs' : (Math.round(est * 2) / 2) + ' hrs', waiting: s.patientsWaiting, treated: s.patientsInTreatment, inED: s.totalPatients, updatedText: local(Date.parse(s.lastUpdate)) } };
+    } }
+  ];
+
+  async function collect(http, onPart) {
+    const h = {}, errs = {};
+    // strictly one request at a time, 3-5 s apart (see pace), in a shuffled order
+    const p = paced(http), list = SOURCES.slice().sort(() => Math.random() - 0.5);
+    for (const s of list) {
+      try { Object.assign(h, await s.run(p)); onPart && onPart(h, errs); }
+      catch (e) { for (const id of s.ids) errs[id] = String(e && e.message || e).slice(0, 300); onPart && onPart(h, errs); }
+    }
+    return { at: Date.now(), h, errs };
+  }
+  return { collect, mins };
+})();
+
+</script>
+<script>
+{
+const H=[
+ {id:'prhc',n:'Peterborough Regional Health Centre',t:'Peterborough',a:'1 Hospital Dr, Peterborough',d:{ptbo:6,cfd:58},km:3,beds:'≈460–500',bs:'https://centraleastontario.cioc.ca/record/SHA0687',u:'https://www.prhc.on.ca/healthcare-services/ed-wait-times/'},
+ {id:'rmh',n:'Ross Memorial Hospital',t:'Lindsay',a:'10 Angeline St N, Lindsay',d:{ptbo:48,cfd:99},km:44,beds:'198',bs:'https://rmh.org/about-ross-memorial',u:'https://rmh-predict.oculys.com/'},
+ {id:'nhh',n:'Northumberland Hills Hospital',t:'Cobourg',a:'1000 DePalma Dr, Cobourg',d:{ptbo:51,cfd:57},km:52,beds:'104 funded (2019) +10 (2023)',bs:'https://globalnews.ca/news/9919529/ontario-provides-cobourg-hospital-with-5-5m-for-more-beds-base-funding',u:'https://nhh.ca/patients/wait-times'},
+ {id:'lhb',n:'Lakeridge Health Bowmanville',t:'Bowmanville',a:'47 Liberty St S, Bowmanville',d:{ptbo:53,cfd:85},km:64,u:'https://edwt.lh.ca/'},
+ {id:'cmh',n:'Campbellford Memorial Hospital',t:'Campbellford',a:'146 Oliver Rd, Campbellford',d:{ptbo:56,cfd:2},km:54,beds:'34–38',bs:'https://cmh.ca/about-cmh',u:'https://cmh.ca/',none:1},
+ {id:'lho',n:'Lakeridge Health Oshawa',t:'Oshawa',a:'1 Hospital Ct, Oshawa',d:{ptbo:62,cfd:99},km:72,u:'https://edwt.lh.ca/'},
+ {id:'lhpp',n:'Lakeridge Health Port Perry',t:'Port Perry',a:'451 Paxton St, Port Perry',d:{ptbo:64,cfd:106},km:64,u:'https://edwt.lh.ca/'},
+ {id:'lhap',n:'Lakeridge Health Ajax Pickering',t:'Ajax',a:'580 Harwood Ave S, Ajax',d:{ptbo:74,cfd:107},km:94,u:'https://edwt.lh.ca/'},
+ {id:'msh',n:'Markham Stouffville Hospital',t:'Markham',a:'381 Church St, Markham',d:{ptbo:78,cfd:120},km:101,u:'https://www.oakvalleyhealth.ca/emergency-wait-times-at-markham-stouffville-hospital/'},
+ {id:'uxb',n:'Uxbridge Hospital',t:'Uxbridge',a:'4 Campbell Dr, Uxbridge',d:{ptbo:82,cfd:124},km:79,beds:'20',bs:'https://oakvalleyhealth.ca/our-sites/uxbridge-site',u:'https://www.oakvalleyhealth.ca/emergency-wait-times-at-uxbridge-hospital/'},
+ {id:'shnc',n:'Scarborough Centenary Hospital',t:'Scarborough',a:'2867 Ellesmere Rd, Toronto',d:{ptbo:85,cfd:118},km:110,u:'https://www.shn.ca/',none:1},
+ {id:'shng',n:'Scarborough General Hospital',t:'Scarborough',a:'3050 Lawrence Ave E, Toronto',d:{ptbo:89,cfd:123},km:116,u:'https://www.shn.ca/',none:1},
+ {id:'tmh',n:'Trenton Memorial Hospital',t:'Trenton',a:'242 King St, Trenton',d:{ptbo:89,cfd:45},km:87,beds:'26',bs:'https://tmhfoundation.com/about/',u:'https://quintehealth.ca/',none:1},
+ {id:'bgh',n:'Belleville General Hospital',t:'Belleville',a:'265 Dundas St E, Belleville',d:{ptbo:104,cfd:56},km:111,u:'https://quintehealth.ca/',none:1},
+ {id:'nhdh',n:'North Hastings Hospital',t:'Bancroft',a:'1H Manor Lane, Bancroft',d:{ptbo:104,cfd:114},km:103,beds:'8',bs:'https://quintehealth.ca/career-centre/working-at-our-hospitals/',u:'https://quintehealth.ca/',none:1},
+ {id:'sl',n:'Southlake Health',t:'Newmarket',a:'596 Davis Dr, Newmarket',d:{ptbo:106,cfd:149},km:139,beds:'406–504',bs:'https://southlake.ca/?p=6822',u:'https://southlake.ca/ed-wait-times/'},
+ {id:'hal',n:'Haliburton Hospital',t:'Haliburton',a:'7199 Gelert Rd, Haliburton',d:{ptbo:108,cfd:145},km:101,u:'https://hhhs.ca/',none:1},
+ {id:'osmh',n:"Orillia Soldiers' Memorial Hospital",t:'Orillia',a:'170 Colborne St W, Orillia',d:{ptbo:124,cfd:175},km:122,u:'https://www.osmh.on.ca/',none:1},
+ {id:'pecmh',n:'Prince Edward County Memorial Hospital',t:'Picton',a:'403 Main St E, Picton',d:{ptbo:135,cfd:89},km:132,u:'https://quintehealth.ca/',none:1}
+];
+const LL={prhc:[44.29964,-78.34813],rmh:[44.3532,-78.7508],nhh:[43.97678,-78.19846],lhb:[43.90929,-78.67798],cmh:[44.31284,-77.78992],lho:[43.90545,-78.86895],lhpp:[44.10517,-78.95442],lhap:[43.83739,-79.0174],msh:[43.88351,-79.23186],uxb:[44.10295,-79.1272],shnc:[43.78109,-79.20544],shng:[43.75647,-79.24773],tmh:[44.09915,-77.5876],bgh:[44.16329,-77.36617],nhdh:[45.05489,-77.86445],sl:[44.06028,-79.45168],hal:[45.03852,-78.52949],osmh:[44.60491,-79.4258],pecmh:[44.01558,-77.13791]};
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=m=>m==null?'—':m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+const st={snap:null,mode:'none',home:null};
+try{const p=JSON.parse(localStorage.getItem('erprefs2')||'{}');for(const k of ['radius','sort'])if(p[k]&&$('#'+k).querySelector(`option[value="${p[k]}"]`))$('#'+k).value=p[k];$('#ret').checked=!!p.ret}catch(e){}
+const save=()=>{try{localStorage.setItem('erprefs2',JSON.stringify({radius:$('#radius').value,sort:$('#sort').value,ret:$('#ret').checked}))}catch(e){}};
+
+function drive(h){return st.home?(st.home.drive[h.id]??null):null}
+function kmOf(h){return st.home?(st.home.km[h.id]??null):null}
+function setHome(v){if(!v||!v.drive||v.lat==null)return;st.home=v;if(document.activeElement!==$('#addr'))$('#addr').value=v.label;st.maps={};render()}
+function origin(){return st.home?[st.home.lat,st.home.lon,st.home.label]:null}
+st.maps={};st.open=null;
+function fillPanel(h){
+  const el=$('#panel');if(!el)return;const o=origin();
+  const g='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(h.n+', '+h.a+', Ontario'); // origin left out: Google uses the device's current location
+  const key=o?o[0]+','+o[1]+'>'+h.id:'';
+  el.innerHTML=`<div class="map" id="map">${st.maps[key]||''}</div><div class="pmeta"><span id="rinfo">${st.maps[key+'i']||''}</span><b>${esc(h.n)}</b><span style="color:var(--mute)">${esc(h.a)}</span><a href="${esc(g)}">Directions with live traffic (Google Maps)</a><a href="${esc(h.u)}">Hospital's wait page</a></div>`;
+  if(st.maps[key])return;
+  if(!o){$('#map').innerHTML='<p style="padding:16px">Set your location first.</p>';return}
+  if(!st.http||!st.started){$('#map').innerHTML='<p style="padding:16px">'+(st.http?'Press “Start live updates” to draw the route map.':'The route map draws in the desktop app. The Google Maps link works everywhere.')+'</p>';return}
+  $('#map').innerHTML='<p style="padding:16px">Drawing route…</p>';
+  drawRoute(o,LL[h.id],key).catch(e=>{const m=$('#map');if(m&&st.open===h.id)m.innerHTML='<p style="padding:16px">Map failed: '+esc(e.message||e)+'</p>'});
+}
+async function drawRoute(o,d,key){
+  const r=JSON.parse(await st.http.get(`https://router.project-osrm.org/route/v1/driving/${o[1]},${o[0]};${d[1]},${d[0]}?overview=full&geometries=geojson`,{}));
+  if(r.code!=='Ok')throw new Error('routing '+r.code);
+  const rt=r.routes[0],c=rt.geometry.coordinates,el=$('#map');if(!el)return;
+  const W=el.clientWidth||600,Ht=340,P=(lat,lon,z)=>{const n=256*2**z,s=Math.sin(lat*Math.PI/180);return [(lon+180)/360*n,(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};
+  const lons=c.map(p=>p[0]),lats=c.map(p=>p[1]),mn=[Math.min(...lats),Math.min(...lons)],mx=[Math.max(...lats),Math.max(...lons)];
+  let z=15;while(z>3){const a=P(mx[0],mn[1],z),b=P(mn[0],mx[1],z);if(b[0]-a[0]<W-60&&b[1]-a[1]<Ht-60)break;z--}
+  const a=P(mx[0],mn[1],z),b=P(mn[0],mx[1],z),x0=(a[0]+b[0])/2-W/2,y0=(a[1]+b[1])/2-Ht/2;
+  const tiles=[];for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+Ht)/256);ty++)tiles.push([tx,ty]);
+  const imgs=[];for(let i=0;i<tiles.length;i+=6)imgs.push(...await Promise.all(tiles.slice(i,i+6).map(async([tx,ty])=>{const u=await st.tile(z,tx,ty).catch(()=>null);return u?`<img alt="" src="${u}" style="left:${(tx*256-x0).toFixed(0)}px;top:${(ty*256-y0).toFixed(0)}px">`:''})));
+  const pts=c.map(p=>{const q=P(p[1],p[0],z);return (q[0]-x0).toFixed(1)+','+(q[1]-y0).toFixed(1)}).join(' ');
+  const e1=P(o[0],o[1],z),e2=P(d[0],d[1],z);
+  const html=imgs.join('')+`<svg viewBox="0 0 ${W} ${Ht}" aria-label="Route map"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#2e6f8e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e1[0]-x0}" cy="${e1[1]-y0}" r="8" fill="#2e6f8e" stroke="#fff" stroke-width="3"/><circle cx="${e2[0]-x0}" cy="${e2[1]-y0}" r="9" fill="#e3120b" stroke="#fff" stroke-width="3"/></svg><span class="attr">© OpenStreetMap contributors · route OSRM</span>`;
+  const info=`<b>${(Math.round(rt.distance/100)/10).toFixed(1)} km · ${fmt(Math.round(rt.duration/60))}</b> by road, no traffic`;
+  st.maps[key]=html;st.maps[key+'i']=info;const m=$('#map');if(m){m.innerHTML=html;$('#rinfo').innerHTML=info}
+}
+$('#board').addEventListener('click',e=>{const r=e.target.closest('li.row');if(!r||!r.dataset.id||e.target.closest('a'))return;st.open=st.open===r.dataset.id?null:r.dataset.id;render()});
+$('#board').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li.row')){e.preventDefault();e.target.click()}});
+function render(){
+  const live=(st.snap&&st.snap.h)||{}, errs=(st.snap&&st.snap.errs)||{}, R=+$('#radius').value, sort=$('#sort').value, ret=$('#ret').checked;
+  $('#lgBack').hidden=!ret;
+  const rows=H.map(h=>{const L=live[h.id]||null, dr=drive(h), w=L&&L.wait!=null?L.wait:null, back=ret&&dr!=null?dr:0;
+    return {...h,L,dr,w,back,seen:w==null?null:(dr??0)+w,total:w==null?null:(dr??0)+w+back,err:errs[h.id]}}).filter(r=>r.dr==null||r.dr<=R);
+  const key=r=>sort==='total'?r.total:r.seen;
+  const withW=rows.filter(r=>r.w!=null).sort((a,b)=>(a.dr==null)-(b.dr==null)||key(a)-key(b)), noW=rows.filter(r=>r.w==null).sort((a,b)=>(a.dr??999)-(b.dr??999));
+  const max=Math.max(60,...withW.map(r=>(r.dr||0)+Math.max(r.w,(r.L&&r.L.hi)||0)+r.back),...noW.map(r=>(r.dr||0)+r.back));
+  const best=withW.find(r=>r.dr!=null);
+  const tail=r=>r.back?` + ${fmt(r.back)} home`:'';
+  if(best){const n=withW.filter(r=>r.dr!=null)[1];
+    $('#title').textContent=sort==='total'?`Shortest ${ret?'round trip':'travel + wait'} right now: ${best.t}`:`Seen by a doctor soonest: ${best.t}`;
+    $('#lede').textContent=`${best.n}: ${fmt(best.dr)} drive plus a posted wait of ${best.L.label}${sort==='total'?tail(best):''}, about ${fmt(key(best))}${sort==='total'?' in total':' until you are seen'+(ret?` (${fmt(best.total)} including the drive home)`:'')}. ${n?`Next: ${n.t}, about ${fmt(key(n))}.`:''}`;}
+  else if(!st.snap){$('#title').textContent='No live wait data in this view yet';}
+  else if(!st.home){$('#title').textContent='Shortest posted waits right now';$('#lede').textContent='Set your location to add drive times and rank by when you would be seen.';}
+  const lnk=r=>` · <a class="live" href="${esc(r.u)}" target="_blank" rel="noopener">${r.none?'Hospital site':'Live wait page'} ↗</a>`;
+  const sh=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+  const hr=(100*60/max).toFixed(3)+'%';
+  const bar=r=>{const p=x=>(100*x/max).toFixed(2)+'%';const hi=r.L&&r.L.hi&&r.L.hi>r.w?r.L.hi-r.w:0;
+    const lab=(m,t)=>m/max>=0.075?esc(t):'';
+    return `<div class="bar" style="--hr:${hr}" role="img" aria-label="${r.dr!=null?esc(fmt(r.dr))+' drive':'no drive time'}, ${esc(r.L?'wait '+r.L.label:'no posted wait')}"><span class="seg drv" style="width:${p(r.dr||0)}">${lab(r.dr||0,sh(r.dr||0))}</span>${r.w!=null?`<span class="seg wt" style="width:${p(r.w)}">${lab(r.w,sh(r.w))}</span>`:''}${hi?`<span class="seg rng" style="width:${p(hi)}">${lab(hi,'to '+sh(r.L.hi))}</span>`:''}${r.back?`<span class="seg back" style="width:${p(r.back)}">${lab(r.back,sh(r.back))}</span>`:''}</div>`};
+  const ticks=[];for(let h=1;h*60<=max;h++)ticks.push(`<span style="left:${(100*h*60/max).toFixed(2)}%">${h} h</span>`);
+  const axis=`<li class="row axisrow" aria-hidden="true"><div></div><div class="axis">${ticks.join('')}</div><div></div></li>`;
+  $('#board').innerHTML=(withW.length||noW.length?axis:'')+withW.map((r,i)=>`<li class="row${i===0?' best':''}" id="h-${r.id}" data-id="${r.id}" tabindex="0" aria-expanded="${st.open===r.id}"><div class="nm">${esc(r.n)}<small>${esc(r.t)}${kmOf(r)!=null?' · '+kmOf(r)+' km':''} · posted ${esc(r.L.label)}${lnk(r)}</small></div>${bar(r)}<div class="tot">${r.dr!=null?esc(fmt(key(r)))+`<small>${sort==='total'?(ret?'round trip':'travel + wait'):'until seen'+(ret?' · '+esc(fmt(r.total))+' round trip':'')}</small><small>${esc(sh(r.dr))} drive + ${esc(sh(r.w))} wait${r.back?' + '+esc(sh(r.back))+' home':''}</small>`:esc(fmt(r.w))+`<small>wait; ${st.home?'no drive time':'set location'}</small>`}</div></li>`).join('')
+   +noW.map(r=>`<li class="row nolive" id="h-${r.id}" data-id="${r.id}" tabindex="0" aria-expanded="${st.open===r.id}"><div class="nm">${esc(r.n)}<small>${esc(r.t)}${r.dr!=null?' · '+esc(fmt(r.dr))+' drive':''}${kmOf(r)!=null?' · '+kmOf(r)+' km':''}${lnk(r)}</small></div>${bar(r)}<div class="tot">—<small>${r.none?'no live clock':'feed unavailable'}</small></div>${!r.none&&r.err?`<div class="tip">Feed error: ${esc(r.err)}</div>`:''}</li>`).join('')
+   ||'<li class="empty">No hospitals inside this radius.</li>';
+  const orow=st.open&&document.getElementById('h-'+st.open);
+  if(orow){orow.insertAdjacentHTML('afterend','<li class="panel" id="panel"></li>');fillPanel(H.find(h=>h.id===st.open))}
+  $('#tbl tbody').innerHTML=rows.slice().sort((a,b)=>(a.dr??999)-(b.dr??999)).map(r=>{const L=r.L||{};return `<tr><td><b>${esc(r.n)}</b><br><span style="color:var(--mute)">${esc(r.a)}</span></td><td class="n">${esc(fmt(r.dr))}${kmOf(r)!=null?'<br>'+esc(kmOf(r))+' km':''}</td><td>${esc(L.label||(r.none?'No live clock':'—'))}</td><td class="n">${esc(L.waiting??'—')}</td><td class="n">${esc(L.inED??'—')}</td><td class="n">${esc(L.ipBed??'—')}</td><td>${r.beds?`<a href="${esc(r.bs)}">${esc(r.beds)}</a>`:'—'}</td><td>${esc(L.updatedText||'—')}</td><td><a href="${esc(r.u)}">Hospital page</a></td></tr>`}).join('');
+}
+function status(){
+  const el=$('#status'), s=st.snap;
+  if(!s){el.innerHTML=`<span class="dot"></span><span>${st.mode==='app'?'Fetching hospital feeds…':st.mode==='app-wait'?'Press “Start live updates” to let the app fetch the hospital feeds.':'No snapshot yet. Live data comes from the desktop app version of this page.'}</span>`;return}
+  const age=Math.round((Date.now()-s.at)/60000), n=Object.keys(s.h||{}).length;
+  const cls=st.mode==='app'&&age<10?'live':age<30?'live':'stale';
+  el.innerHTML=`<span class="dot ${cls}"></span><span>${st.mode==='app'?'Live from the hospitals':'Snapshot saved by the desktop app'} · ${n} feeds · fetched ${age<1?'just now':age+' min ago'} (${esc(new Date(s.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))})${st.mode==='app'?' · checks every 15 min, one hospital at a time':''}${st.saveErr?' · could not save the shared copy ('+esc(st.saveErr)+')':''}</span>`;
+}
+['radius','sort','ret'].forEach(k=>$('#'+k).addEventListener('change',()=>{save();render()}));
+try{const h=JSON.parse(localStorage.getItem('erhome')||'null');if(h)setHome(h)}catch(e){}
+$('#addr').disabled=true;$('#addr').placeholder='Location search works in the desktop app';$('#addrSave').disabled=true;
+render();status();setInterval(status,30000);
+
+(async()=>{
+  const desktop=await claude.use('desktop').catch(()=>null);
+  const db=await claude.use('db').catch(()=>null);
+  const ref=db?db.doc('live/latest'):null;
+  const user=await claude.use('user').catch(()=>null);const uid=user?await user.id().catch(()=>null):null;
+  const homeRef=db&&uid?db.doc('data/users/'+uid+'/home'):null;
+  if(homeRef)homeRef.get().then(d=>{if(d.exists)setHome(d.data())}).catch(()=>{});
+  if(ref){const to=setTimeout(()=>{if(!st.snap)$('#status').lastChild.textContent='Saved snapshot could not be reached yet.'},10000);
+    ref.onSnapshot(d=>{if(!d.metadata.fromCache)clearTimeout(to);if(st.started)return;if(d.exists){const v=d.data();if(v&&v.h){st.snap=v;if(st.mode!=='app-wait')st.mode='db';render();status()}}},()=>clearTimeout(to));}
+  if(desktop&&desktop.childProcess){
+    st.mode='app';status();
+    const plat=await desktop.os.platform().catch(()=>'darwin');
+    const q=s=>'"'+String(s).replace(/"/g,'')+'"';
+    const run=async(args,input)=>{const r=await desktop.childProcess.exec((plat==='win32'?'curl.exe':'curl')+' -sS --compressed -m 25 '+args,{timeout:30000,input});if(r.code!==0){const e=new Error(String(r.stderr||'curl failed').trim().slice(0,140));e.code=r.code;throw e}return r.stdout};
+    // "empty reply" (56), "connection reset" (52/35/16) from Microsoft's servers usually clears on HTTP/1.1: fall back to it
+    const curl=async(args,input)=>{try{return await run(args,input)}catch(e){if(![16,35,52,56].includes(e.code))throw e;
+      try{return await run('--http1.1 '+args,input)}catch(e2){throw new Error(e.message+' | HTTP/1.1 retry: '+e2.message)}}};
+    const hd=h=>Object.entries(h).map(([k,v])=>'-H '+q(k+': '+v)).join(' ');
+    const http={get:(u,h)=>curl(hd(h)+' '+q(u)),post:(u,h,b)=>curl('-X POST '+hd(h)+' --data-binary @- '+q(u),b)};
+    st.http=http;const tmp=await desktop.os.tmpdir().catch(()=>null);const tc={};
+    st.tile=(z,x,y)=>tc[z+'/'+x+'/'+y]||(tc[z+'/'+x+'/'+y]=(async()=>{const n=2**z;if(y<0||y>=n)return null;x=((x%n)+n)%n;const f=(tmp||'.')+'/er-tile-'+z+'-'+x+'-'+y+'.png';
+      await curl('-A '+q('ER-wait-board/1.0 (personal desktop app)')+' -o '+q(f)+' '+q('https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'));return 'data:image/png;base64,'+await desktop.fs.readFile(f,'base64')})());
+    let lastSaved='',lastAt=0,busy=false;
+    const tick=async()=>{if(busy)return;busy=true;try{
+      const prev=st.snap;const s=await ERCOL.collect(http,(h,errs)=>{st.snap={at:Date.now(),h:{...(prev&&prev.h||{}),...h},errs};render()});st.snap=s;render();status();
+      const j=JSON.stringify(s.h);
+      if(ref&&Object.keys(s.h).length&&(j!==lastSaved||Date.now()-lastAt>15*60000)){await ref.set(s).then(()=>{lastSaved=j;lastAt=Date.now()}).catch(e=>{st.saveErr=(e&&e.code)||'error'})}
+      const b=H.map(h=>({h,L:s.h[h.id],dr:drive(h)})).filter(x=>x.L&&x.L.wait!=null&&x.dr!=null&&x.dr<=+$('#radius').value).sort((a,b)=>(a.dr+a.L.wait)-(b.dr+b.L.wait))[0];
+      if(b&&desktop.tray&&await desktop.permissions.state('menu-bar').catch(()=>'')==='granted')desktop.tray.set({title:`ER ${b.h.t} ${fmt(b.dr+b.L.wait)}`,toolTip:`Fastest: ${b.h.n}, ${fmt(b.dr)} drive + ${b.L.label}`,click:()=>desktop.window.show()}).catch(()=>{});
+    }catch(e){$('#status').lastChild.textContent='Fetch failed: '+(e.message||e)}finally{busy=false}};
+    $('#refresh').hidden=false;$('#refresh').onclick=()=>{const b=$('#refresh');b.disabled=true;b.textContent='Refreshing…';tick().finally(()=>{b.textContent='Refresh now';setTimeout(()=>b.disabled=false,3*60000)})};
+    let sugg=[],sel=-1,seq=0,tmr;
+    const lab=p=>{const a=[[p.housenumber,p.street||p.name].filter(Boolean).join(' '),p.city||p.town||p.district||p.locality||p.county,p.state].filter(Boolean);return [...new Set(a)].join(', ')};
+    const showS=()=>{const u=$('#sugg');u.hidden=!sugg.length;$('#addr').setAttribute('aria-expanded',sugg.length?'true':'false');
+      u.innerHTML=sugg.map((f,k)=>`<li role="option" data-k="${k}" aria-selected="${k===sel}">${esc(f.label)}<small>${esc(f.sub)}</small></li>`).join('')};
+    const PC=/\b([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\b/;
+    const msg=t=>{sugg=[];sel=-1;const u=$('#sugg');u.hidden=false;u.innerHTML='<li style="cursor:default;color:var(--mute)">'+esc(t)+'</li>'};
+    const photon=async t=>{const j=JSON.parse(await http.get('https://photon.komoot.io/api/?q='+encodeURIComponent(t)+'&limit=6&lat=44.3&lon=-78.3&bbox=-81,43.2,-76,45.8',{}));
+      return (j.features||[]).filter(f=>f.properties.countrycode==='CA').map(f=>({label:lab(f.properties),sub:(f.properties.type==='house'?(f.properties.housenumber?'Exact address':'Building'):{street:'Street (routes to its middle)',city:'Town (routes to its centre)',town:'Town (routes to its centre)',village:'Village (routes to its centre)',district:'Town or area (routes to its centre)',locality:'Area (routes to its centre)'}[f.properties.type]||'Place')+(f.properties.postcode?' · '+f.properties.postcode:''),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}))};
+    const gca=async t=>{const j=JSON.parse(await http.get('https://geocoder.ca/?locate='+encodeURIComponent(t)+'&json=1',{}));
+      if(!j.latt||j.error)return [];const d=j.standard||{},pc=(j.postal||'').replace(/^(...)(...)$/,'$1 $2');
+      const label=[[d.stnumber,d.staddress].filter(x=>x&&String(x).trim()).join(' '),d.city,'ON'].filter(x=>x&&String(x).trim()).join(', ')||pc;
+      return [{label,sub:'Exact Canadian address match (geocoder.ca)'+(pc?' · '+pc:''),lat:+j.latt,lon:+j.longt}]};
+    const lookup=async raw=>{const my=++seq;if(!st.started){msg('Press “Start live updates” first: address search runs through the desktop app.');return}
+      const clean=raw.replace(PC,'').replace(/,?\s*\b(ON|Ont\.?|Ontario|Canada)\b\.?/gi,'').replace(/[,\s]+$/,'').trim();
+      const full=PC.test(raw)||/^\d+\s+\S+\s+\S+/.test(clean);
+      try{const [g,p]=await Promise.all([full?gca(raw).catch(()=>[]):[],photon(clean||raw).catch(()=>[])]);
+        let ph=p;if(!ph.length&&/^\d+\s/.test(clean))ph=await photon(clean.replace(/^\d+\s+/,'')).catch(()=>[]);
+        if(my!==seq)return;const seen=new Set();sugg=[...g,...ph].filter(f=>{const k=f.label+'|'+f.sub;if(seen.has(k))return false;seen.add(k);return true}).slice(0,7);sel=sugg.length?0:-1;
+        if(sugg.length)showS();else msg(full?'No match. Check the spelling, or try just the street and town.':'No match yet. Keep typing an address, a street and town, or a town.');
+      }catch(e){if(my===seq)msg('Address search failed: '+(e.message||e))}};
+    $('#addr').addEventListener('input',()=>{clearTimeout(tmr);const t=$('#addr').value.trim();if(t.length<3){sugg=[];showS();return}tmr=setTimeout(()=>lookup(t),PC.test(t)||/^\d+\s+\S+\s+\S+/.test(t)?450:250)});
+    const saveHome=async f=>{const btn=$('#addrSave');if(!f){if(!sugg.length)await lookup($('#addr').value.trim());f=sugg[Math.max(sel,0)]}
+      if(!f){$('#status').lastChild.textContent='No match. Keep typing and pick a suggestion.';return}
+      sugg=[];showS();$('#addr').value=f.label;btn.disabled=true;btn.textContent='Routing…';
+      try{const pts=[[f.lon,f.lat],...H.map(h=>[LL[h.id][1],LL[h.id][0]])].map(p=>p.join(',')).join(';');
+        const r=JSON.parse(await http.get('https://router.project-osrm.org/table/v1/driving/'+pts+'?sources=0&annotations=duration,distance',{}));
+        if(r.code!=='Ok')throw new Error('Routing failed: '+r.code);
+        const v={label:f.label,lat:f.lat,lon:f.lon,drive:{},km:{},at:Date.now()};
+        H.forEach((h,i)=>{const d=r.durations[0][i+1],k=r.distances[0][i+1];if(d!=null)v.drive[h.id]=Math.round(d/60);if(k!=null)v.km[h.id]=Math.round(k/100)/10});
+        if(!Object.keys(v.drive).length)throw new Error('No road route found from that address');
+        setHome(v);try{localStorage.setItem('erhome',JSON.stringify(v))}catch(e){}
+        if(homeRef)await homeRef.set(v).catch(()=>{});
+        $('#status').lastChild.textContent=`Location set: ${f.label}. Road distances to ${Object.keys(v.km).length} hospitals.`;
+      }catch(e){$('#status').lastChild.textContent=e.message||String(e)}finally{btn.disabled=false;btn.textContent='Set'}};
+    $('#addrSave').onclick=()=>saveHome();
+    $('#sugg').addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();saveHome(sugg[+li.dataset.k])}});
+    $('#addr').addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&sugg.length){e.preventDefault();sel=(sel+1)%sugg.length;showS()}else if(e.key==='ArrowUp'&&sugg.length){e.preventDefault();sel=(sel-1+sugg.length)%sugg.length;showS()}else if(e.key==='Enter'){e.preventDefault();saveHome(sugg[sel])}else if(e.key==='Escape'){sugg=[];showS()}});
+    $('#addr').addEventListener('blur',()=>setTimeout(()=>{sugg=[];showS()},150));
+    const start=()=>{if(st.started)return;st.started=1;st.mode='app';$('#addr').disabled=false;$('#addrSave').disabled=false;$('#addr').placeholder='Address, a street and town, or a town';if(st.open)render();$('#install').textContent='';tick();const loop=()=>setTimeout(()=>{tick();loop()},(15+Math.random()*3)*60000);loop()};
+    const fa=await desktop.permissions.state('full-access').catch(()=>'unavailable');
+    if(fa==='granted')start();
+    else{st.mode='app-wait';const b=document.createElement('button');b.textContent=fa==='denied'?'Allow access in app permissions':'Start live updates';
+      b.onclick=async()=>{try{if(fa==='denied'){await desktop.permissions.manage()}else{await desktop.permissions.request(['full-access','menu-bar'])}
+        if(await desktop.permissions.state('full-access')==='granted')start();else $('#status').lastChild.textContent='Live updates need the app to run curl, which needs full access.'}catch(e){$('#status').lastChild.textContent='Permission request failed: '+(e.message||e)}};
+      $('#install').appendChild(b);$('#status').lastChild.textContent='Press "Start live updates" to let the app fetch the hospital feeds.'}
+  } else {
+    if(desktop&&desktop.install){const s=await desktop.install.state().catch(()=>'unavailable');if(s==='available'){const b=document.createElement('button');b.textContent='Install live desktop app';b.onclick=()=>desktop.install.request().catch(()=>{});$('#install').appendChild(b)}}
+  }
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+Erie Shores HealthCare|Leamington|42.04897|-82.61458
+Windsor Regional H.|Windsor|42.30847|-83.03204
+Chatham-Kent Health Alliance - Chatham Site|Chatham|42.40488|-82.19405
+St Thomas-Elgin General H.|St. Thomas|42.76317|-81.18037
+Norfolk General H.|Simcoe|42.8353|-80.3139
+Tillsonburg District Memorial H.|Tillsonburg|42.86334|-80.7356
+Charlotte Elanor Englehart H.|Petrolia|42.87822|-82.14729
+Haldimand War Memorial H.|Dunnville|42.90546|-79.62511
+West Haldimand General H.|Hagersville|42.95851|-80.04452
+Victoria Hospital & Children's H.|London|42.96026|-81.22547
+Strathroy Middlesex General H.|Strathroy|42.96107|-81.63368
+Bluewater Health - Sarnia|Sarnia|42.97675|-82.39034
+Welland H.|Welland|42.97874|-79.24861
+St. Joseph's H.|London|43.00059|-81.25456
+University H.|London|43.01301|-81.27498
+Alexandra H.|Ingersoll|43.03172|-80.87594
+Woodstock General H.|Woodstock|43.10695|-80.7532
+Brantford General H.|Brantford|43.15185|-80.27623
+West Lincoln Memorial H.|Grimsby|43.18918|-79.54143
+Juravinski H.|Hamilton|43.23993|-79.84489
+St. Joseph's Healthcare Hamilton - Charlton Campus|Hamilton|43.24838|-79.87109
+St. Marys Memorial H.|St. Marys|43.25923|-81.15163
+McMaster University Medical Centre|Hamilton|43.25955|-79.91738
+Hamilton General H.|Hamilton|43.26231|-79.85543
+Joseph Brant H.|Burlington|43.31717|-79.80275
+South Huron H.|Exeter|43.34385|-81.48083
+Stratford General H.|Stratford|43.36806|-80.99681
+Cambridge Memorial H.|Cambridge|43.37836|-80.32881
+Oakville Trafalgar Memorial H.|Oakville|43.45171|-79.76488
+Milton District H.|Milton|43.49703|-79.86864
+Seaforth Community H.|Seaforth|43.55182|-81.38416
+Guelph General H.|Guelph|43.55596|-80.25242
+Credit Valley H.|Mississauga|43.55944|-79.70371
+Clinton Public H.|Clinton|43.62174|-81.54309
+St. Joseph's Health Centre|Toronto|43.64044|-79.45015
+Georgetown H.|Georgetown|43.64461|-79.93373
+Toronto Western H.|Toronto|43.65357|-79.4055
+St. Michael's H.|Toronto|43.65364|-79.37781
+Hospital for Sick Children|Toronto|43.65727|-79.38756
+Mount Sinai H.|Toronto|43.65745|-79.39032
+Toronto General H.|Toronto|43.6586|-79.38816
+Michael Garron H.|Toronto|43.69016|-79.32502
+Groves Memorial Community H.|Fergus|43.69729|-80.39382
+Sunnybrook Health Sciences Centre - Bayview Campus|Toronto|43.72275|-79.37554
+Etobicoke General H.|Etobicoke|43.72908|-79.59789
+Listowel Memorial H.|Listowel|43.73271|-80.94926
+Brampton Civic H.|Brampton|43.74694|-79.74383
+Alexandra Marine and General H.|Goderich|43.74988|-81.70582
+North York General Hospital - Branson|North York|43.77143|-79.44729
+Scarborough Health Network - Birchmount H.|Toronto|43.80174|-79.3092
+Palmerston & District H.|Palmerston|43.83888|-80.84303
+Cortellucci Vaughan H.|Vaughan|43.84979|-79.54329
+MacKenzie Health - Richmond Hill H.|Richmond Hill|43.87107|-79.45086
+Wingham and District H.|Wingham|43.88486|-81.3067
+Headwaters Health Care Centre - Dufferin|Orangeville|43.91991|-80.07404
+Louise Marshall H.|Mount Forest|43.974|-80.73752
+Hanover and District H.|Hanover|44.14162|-81.02953
+Stevenson Memorial H.|Alliston|44.15543|-79.87487
+Durham H.|Durham|44.17994|-80.82965
+Kincardine and District General H.|Kincardine|44.18846|-81.62504
+Kingston General H.|Kingston|44.22367|-76.49338
+Lennox and Addington County General H.|Napanee|44.23982|-76.96711
+Chesley H.|Chesley|44.29863|-81.09316
+Markdale H.|Markdale|44.31351|-80.64541
+Royal Victoria Regional Health Centre|Barrie|44.4149|-79.66304
+Southampton H.|Southampton|44.49387|-81.36587
+Collingwood General and Marine H.|Collingwood|44.50021|-80.20411
+Owen Sound H.|Owen Sound|44.56985|-80.91191
+Brockville General H.|Brockville|44.59787|-75.68135
+Meaford H.|Meaford|44.6058|-80.59957
+Wiarton H.|Wiarton|44.73682|-81.13822
+Perth and Smiths Falls District Hospital - Smiths Falls Site|Smiths Falls|44.90717|-76.02704
+Lion's Head H.|Lion's Head|44.98628|-81.24897
+Kemptville District H.|Kemptville|45.00979|-75.64245
+Cornwall Community H.|Cornwall|45.03068|-74.71806
+South Muskoka Memorial H.|Bracebridge|45.04778|-79.31469
+Carleton Place and District Memorial H.|Carleton Place|45.14114|-76.13688
+Almonte General H.|Almonte|45.22965|-76.18747
+Hôpital Glengarry Memorial H.|Alexandria|45.30623|-74.64413
+Queensway Carleton H.|Ottawa|45.33514|-75.8079
+Huntsville District Memorial H.|Huntsville|45.33922|-79.20574
+West Parry Sound Health Centre|Parry Sound|45.34063|-80.01742
+The Ottawa Hospital - Civic Campus|Ottawa|45.39244|-75.72189
+Children's Hospital of Eastern Ontario|Ottawa|45.40148|-75.65146
+The Ottawa Hospital - General Campus|Ottawa|45.40181|-75.64649
+Montfort H.|Ottawa|45.4459|-75.63941
+Renfrew Victoria H.|Renfrew|45.48196|-76.69737
+Hawkesbury & District General H.|Hawkesbury|45.59968|-74.60718
+Mindemoya H.|Mindemoya|45.73816|-82.16637
+Pembroke Regional H.|Pembroke|45.81473|-77.10705
+Manitoulin Health Centre|Little Current|45.97857|-81.92655
+Deep River and District H.|Deep River|46.09101|-77.47504
+Blind River District Health Centre|Blind River|46.187|-82.92432
+Espanola General H.|Espanola|46.24878|-81.78155
+Mattawa H.|Mattawa|46.31081|-78.71363
+North Bay Regional Health Centre|North Bay|46.33488|-79.499
+West Nipissing General H.|Sturgeon Falls|46.37229|-79.91761
+St. Joseph's General H.|Elliot Lake|46.385|-82.66083
+Health Sciences North|Sudbury|46.46699|-80.99649
+Sault Area H.|Sault Ste Marie|46.54821|-84.31145
+Temiskaming H.|New Liskeard|47.49562|-79.69333
+Englehart and District H.|Englehart|47.82294|-79.88008
+Chapleau Health Services|Chapleau|47.84098|-83.41483
+Lady Dunn Health Centre|Wawa|48.00048|-84.7722
+Kirkland and District H.|Kirkland Lake|48.15296|-80.0151
+Thunder Bay Regional Health Sciences Centre|Thunder Bay|48.42354|-89.26959
+Timmins and District H.|Timmins|48.48773|-81.3142
+Bingham Memorial H.|Matheson|48.53905|-80.47044
+La Verendrye H.|Fort Frances|48.60643|-93.3917
+Emo Health Centre|Emo|48.63149|-93.84197
+Rainy River Health Centre|Rainy River|48.71856|-94.56916
+Wilson Memorial General H.|Marathon|48.7189|-86.37529
+Atikokan General H.|Atikokan|48.754|-91.59803
+Anson General H.|Iroquois Falls|48.76936|-80.68502
+McCausland H.|Terrace Bay|48.78016|-87.10716
+Nipigon District Memorial H.|Nipigon|49.0157|-88.2761
+Lady Minto H.|Cochrane|49.0707|-81.0215
+Manitouwadge General H.|Manitouwadge|49.12768|-85.82473
+Hornepayne Community H.|Hornepayne|49.2103|-84.77348
+Smooth Rock Falls H.|Smooth Rock Falls|49.27172|-81.6107
+Sensenbrenner H.|Kapuskasing|49.42494|-82.42798
+Notre Dame H.|Hearst|49.68548|-83.67918
+Geraldton District H.|Geraldton|49.72348|-86.95639
+Lake-Of-The-Woods District H.|Kenora|49.76772|-94.4993
+Dryden Regional Health Centre|Dryden|49.76969|-92.83924
+Sioux Lookout Meno Ya Win Health Centre|Sioux Lookout|50.10564|-91.92789
+Red Lake Margaret Cochenour Memorial H.|Red Lake|51.01328|-93.82185
+Weeneebayko General H.|Moose Factory|51.25007|-80.6172
+Mississauga Hospital (Trillium Health Partners)|Mississauga|43.57193|-79.60808
+Windsor Regional Hospital - Met Campus|Windsor|42.30033|-82.99718
+Grand River Hospital (WRHN Midtown)|Kitchener|43.45629|-80.51205
+St. Mary's General Hospital (WRHN Queen's Blvd)|Kitchener|43.43888|-80.50137
+Niagara Falls Hospital (Greater Niagara General)|Niagara Falls|43.09417|-79.08919
+Georgian Bay General Hospital (ERstat: Huronia District Hospital)|Midland|44.74173|-79.91424
+St. Francis Memorial Hospital|Barry's Bay|45.48218|-77.69457
+Winchester District Memorial Hospital|Winchester|45.08826|-75.35428

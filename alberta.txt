@@ -1,0 +1,25 @@
+ab-ach|Alberta Children's Hospital|Calgary|51.074674|-114.146892|2888 Shaganappi Trail NW, Calgary T3B 6A8|1010904|1
+ab-fmc|Foothills Medical Centre|Calgary|51.064479|-114.132786|1403 29 Street NW, Calgary T2N 2T9|1001105|0
+ab-plc|Peter Lougheed Centre|Calgary|51.078797|-113.984548|3500 26 Avenue NE, Calgary T1Y 6J4|2|0
+ab-rgh|Rockyview General Hospital|Calgary|50.98923|-114.095134|7007 14 Street SW, Calgary T2V 1P9|3|0
+ab-shck|South Health Campus (children's emergency)|Calgary|50.881394|-113.952414|4448 Front Street SE, Calgary T3M 1M4|1050651|1
+ab-shc|South Health Campus (adult emergency)|Calgary|50.881394|-113.952414|4448 Front Street SE, Calgary T3M 1M4|1050651|0
+ab-dgh|Devon General Hospital|Devon|53.351493|-113.730785|101 Erie Street S, Devon T9G 1A6|1005752|0
+ab-fsch|Fort Saskatchewan Community Hospital|Fort Saskatchewan|53.693182|-113.213340|9401 86 Avenue, Fort Saskatchewan T8L 0C6|8274|0
+ab-gn|Grey Nuns Community Hospital|Edmonton|53.462649|-113.432437|1100 Youville Drive NW, Edmonton T6L 5X8|3880|0
+ab-leduc|Leduc Community Hospital|Leduc|53.254987|-113.544877|4210 48 Street, Leduc T9E 5Z3|7825|0
+ab-misc|Misericordia Community Hospital|Edmonton|53.519634|-113.613448|16940 87 Avenue NW, Edmonton T5R 4H5|7820|0
+ab-nechc|Northeast Community Health Centre|Edmonton|53.604519|-113.418458|14007 50 Street, Edmonton T5A 5E4|3904|0
+ab-rah|Royal Alexandra Hospital|Edmonton|53.556151|-113.496108|10240 Kingsway Avenue NW, Edmonton T5H 3V9|6598|0
+ab-stollery|Stollery Children's Hospital|Edmonton|53.520765|-113.521010|8440 112 Street, Edmonton T6G 2B7|1024457|1
+ab-strath|Strathcona Community Hospital|Sherwood Park|53.568056|-113.276389|9000 Emerald Drive, Sherwood Park T8H 0J3|1056001|0
+ab-sturgeon|Sturgeon Community Hospital|St. Albert|53.654158|-113.627852|201 Boudreau Road, St. Albert T8N 6C4|1000932|0
+ab-uah|University of Alberta Hospital|Edmonton|53.520765|-113.521010|8440 112 Street NW, Edmonton T6G 2B7|6600|0
+ab-westview|WestView Health Centre|Stony Plain|53.537101|-113.978804|4405 South Park Drive, Stony Plain T7Z 2M7|8828|0
+ab-rdrh|Red Deer Regional Hospital|Red Deer|52.26046|-113.81730|3942 50A Avenue, Red Deer T4N 4E7|1000342|0
+ab-innis|Innisfail Health Centre|Innisfail|52.019078|-113.951424|5023 42 Street, Innisfail T4G 1A9|1000315|0
+ab-lacombe|Lacombe Hospital and Care Centre|Lacombe|52.460883|-113.740762|5430 47 Avenue, Lacombe T4L 1G8|1022053|0
+ab-chinook|Chinook Regional Hospital|Lethbridge|49.68535|-112.81519|960 19 Street S, Lethbridge T1J 1W5|3312|0
+ab-mhrh|Medicine Hat Regional Hospital|Medicine Hat|50.03431|-110.70329|666 5 Street SW, Medicine Hat T1A 4H6|1000474|0
+ab-gprh|Grande Prairie Regional Hospital|Grande Prairie|55.18115|-118.82464|11205 110 Street, Grande Prairie T8V 4B1|1071132|0
+ab-nlrhc|Northern Lights Regional Health Centre|Fort McMurray|56.716573|-111.361616|7 Hospital Street, Fort McMurray T9H 1P2|1000249|0

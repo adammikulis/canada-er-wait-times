@@ -30,9 +30,6 @@ jobs:
         run: sleep $((RANDOM % 181))
       - name: Fetch feeds (one at a time, paced)
         run: node collect.mjs
-      - name: Add index
-        run: |
-          printf '<!doctype html><meta charset="utf-8"><title>canada-er-wait-times</title><p>Data file: <a href="waits.json">waits.json</a>. See the <a href="https://github.com/adammikulis/canada-er-wait-times">repository</a> for sources and limits.</p>' > public/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

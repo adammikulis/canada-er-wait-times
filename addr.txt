@@ -1,0 +1,136 @@
+19|194 Talbot Street West, Leamington N8H 1N9
+20|1030 Ouellette Avenue, Windsor N9A 1E1
+21|80 Grand Avenue West, Chatham N7M 5L9
+22|189 Elm Street, St. Thomas N5R 5C4
+23|365 West Street, Simcoe N3Y 1T7
+24|167 Rolph Street, Tillsonburg N4G 3Y9
+25|450 Blanche Street, Petrolia N0N 1R0
+26|400 Broad Street West, Dunnville N1A 2P7
+27|75 Parkview Road, Hagersville
+28|800 Commissioners Road East, London N6A 5W9
+29|395 Carrie Street, Strathroy N7G 3J4
+30|89 Norman Street, Sarnia N7T 6S3
+31|65 Third Street, Welland L3B 4W6
+32|268 Grosvenor Street, London N6A 4V2
+33|375 South Street, London N6A 4G5
+34|29 Noxon Street, Ingersoll N5C 3V6
+35|270 Riddell Street, Woodstock N4S 6N6
+36|200 Terrace Hill Street, Brantford N3R 1G9
+37|169 Main Street East, Grimsby L3M 1P3
+38|699 Concession Street, Hamilton L8V 5C2
+39|50 Charlton Avenue East, Hamilton L8N 4A6
+40|267 Queen Street West, St. Marys N4X 1B6
+41|1200 Main Street West, Hamilton L8N 3Z5
+42|237 Barton Street East, Hamilton L8L 2X2
+43|1230 North Shore Boulevard, Burlington L7R 1W7
+44|24 Huron Street West, Exeter N0M 1S2
+45|46 General Hospital Drive, Stratford N5A 2Y6
+46|700 Coronation Boulevard, Cambridge N1R 3G2
+47|3001 Hospital Drive, Oakville L6M 0L8
+48|725 Bronte Street South, Milton L9T 9K1
+49|24 Centennial Drive, Seaforth N0K 1W0
+50|115 Delhi Street, Guelph N1E 4J4
+51|2200 Eglinton Avenue West, Mississauga L5M 2N1
+52|98 Shipley Street, Clinton N0M 1L0
+53|30 The Queensway, Toronto M6R 1B5
+54|1 Princess Anne Drive, Georgetown L7G 2B8
+55|399 Bathurst Street, Toronto M5T 2S8
+56|30 Bond Street, Toronto M5B 1W8
+57|555 University Avenue, Toronto M5G 1X8
+58|600 University Avenue, Toronto M5G 1X5
+59|200 Elizabeth Street, Toronto M5G 2C4
+60|825 Coxwell Avenue, Toronto M4C 3E7
+61|131 Frederick Campbell Street, Fergus N1M 0H3
+62|2075 Bayview Avenue, Toronto M4N 3M5
+63|101 Humber College Boulevard, Etobicoke M9V 1R8
+64|255 Elizabeth Street East, Listowel N4W 2P5
+65|2100 Bovaird Drive East, Brampton L6R 3J7
+66|120 Napier Street, Goderich N7A 1W5
+67|555 Finch Avenue West, Toronto M2R 1N5
+68|3030 Birchmount Road, Toronto M1W 3W3
+69|500 Whites Road, Palmerston N0G 2P0
+70|3200 Major Mackenzie Drive West, Vaughan L6A 1S1
+71|10 Trench Street, Richmond Hill L4C 4Z3
+72|270 Carling Terrace, Wingham N0G 2W0
+73|100 Rolling Hills Drive, Orangeville L9W 4X9
+74|630 Dublin Street, Mount Forest N0G 2L3
+75|90 7th Avenue, Hanover N4N 1N1
+76|200 Fletcher Crescent, Alliston L9R 1W7
+77|320 College Street North, Durham N0G 1R0
+78|1199 Queen Street, Kincardine N2Z 1G6
+79|76 Stuart Street, Kingston K7L 2V7
+80|8 Richmond Park Drive, Napanee K7R 2Z4
+81|39 2nd Street South East, Chesley N0G 1L0
+82|220 Toronto Street South, Markdale N0C 1H0
+83|201 Georgian Drive, Barrie L4M 6M2
+84|340 High Street, Southampton N0H 2L0
+85|459 Hume Street, Collingwood L9Y 1W9
+86|1800 8th Street East, Owen Sound N4K 6M9
+87|75 Charles Street, Brockville K6V 1S8
+88|229 Nelson Street West, Meaford N4L 1A3
+89|369 Mary Street, Wiarton N0H 2T0
+90|60 Cornelia Street West, Smiths Falls K7A 2H9
+91|22 Moore Street, Lion's Head N0H 1W0
+92|2675 Concession Road, Kemptville K0G 1J0
+93|840 McConnell Avenue, Cornwall K6H 5S5
+94|75 Ann Street, Bracebridge P1L 2E4
+95|211 Lake Avenue East, Carleton Place K7C 1J4
+96|75 Spring Street, Almonte K0A 1A0
+97|20260 County Road 43, Alexandria K0C 1A0
+98|3045 Baseline Road, Ottawa K2H 8P4
+99|100 Frank Miller Drive, Huntsville P1H 1H7
+100|6 Albert Street, Parry Sound P2A 3A4
+101|1053 Carling Avenue, Ottawa K1Y 4E9
+102|401 Smyth Road, Ottawa K1H 8L1
+103|501 Smyth Road, Ottawa K1H 8L6
+104|713 Montreal Road, Ottawa K1K 0T2
+105|499 Raglan Street North, Renfrew K7V 1P6
+106|1111 Ghislain Street, Hawkesbury K6A 3G5
+107|2120 Highway 551, Mindemoya P0P 1S0
+108|705 MacKay Street, Pembroke K8A 1G8
+109|11 Meredith Street West, Little Current P0P 1K0
+110|117 Banting Drive, Deep River K0J 1P0
+111|525 Causley Street, Blind River P0R 1B0
+112|825 McKinnon Drive, Espanola P5E 1R4
+113|217 Turcotte Park Road, Mattawa P0H 1V0
+114|50 College Drive, North Bay P1B 5A4
+115|725 Coursol Road, Sturgeon Falls P2B 2Y6
+116|70 Spine Road, Elliot Lake P5A 1X2
+117|41 Ramsey Lake Road, Sudbury P3E 5J1
+118|750 Great Northern Road, Sault Ste. Marie P6B 0A8
+119|421 Shepherdson Road, New Liskeard P0J 1P0
+120|61 Fifth Street, Englehart P0J 1H0
+121|6 Broomhead Road, Chapleau P0M 1K0
+122|17 Government Road, Wawa P0S 1K0
+123|145 Government Road East, Kirkland Lake P2N 3P4
+124|980 Oliver Road, Thunder Bay P7B 6V4
+125|700 Ross Avenue East, Timmins P4N 8P2
+126|507 Eighth Avenue, Matheson P0K 1N0
+127|110 Victoria Avenue, Fort Frances P9A 2B7
+128|170 Front Street, Emo P0W 1E0
+129|115 Fourth Street, Rainy River P0W 1L0
+130|26 Peninsula Road, Marathon P0T 2E0
+131|120 Dorothy Street, Atikokan P0T 1C0
+132|58 Anson Drive, Iroquois Falls P0K 1E0
+133|20B Cartier Road, Terrace Bay P0T 2W0
+134|125 Hogan Road, Nipigon P0T 2J0
+135|241 Eighth Street, Cochrane P0L 1C0
+136|1 Health Care Crescent, Manitouwadge P0T 2C0
+137|278 Front Street, Hornepayne P0M 1Z0
+138|107 Kelley Road, Smooth Rock Falls P0L 2B0
+139|101 Progress Crescent, Kapuskasing P5N 3H5
+140|1405 Edward Street, Hearst P0L 1N0
+141|500 Hogarth Avenue West, Geraldton P0T 1M0
+142|21 Sylvan Street, Kenora P9N 3W7
+143|58 Goodall Street, Dryden P8N 2Z6
+144|1 Meno Ya Win Way, Sioux Lookout P8T 1B4
+145|51 Highway 105, Red Lake P0V 2M0
+146|19 Hospital Drive, Moose Factory P0L 1W0
+147|100 Queensway West, Mississauga L5B 1B8
+148|1995 Lens Avenue, Windsor N8W 1L9
+149|835 King Street West, Kitchener N2G 1G3
+150|911 Queen's Boulevard, Kitchener N2M 1B2
+151|5546 Portage Road, Niagara Falls L2E 6X2
+152|1112 St. Andrew's Drive, Midland L4R 4P4
+153|7 St. Francis Memorial Drive, Barry's Bay K0J 1B0
+154|566 Louise Street, Winchester K0C 2K0
